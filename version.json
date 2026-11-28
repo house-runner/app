@@ -1,10 +1,9 @@
 {
-  "app": "2026.11.380",
+  "app": "2026.11.382",
   "script": "2026.11.140",
   "date": "2026-11-17",
   "notes": [
-    "Raspberry Pi: emoji (weather, holiday icons…) no longer show as empty boxes – the screen loads Google's emoji font when the computer has none",
-    "Pi setup script now installs the emoji font too"
+    "Pi setup line (curl -sL houserunner.app/pi.sh | bash) now restarts the Pi by itself at the end, and is safe to run again on a Pi that's already set up – it adds anything new, like the emoji font"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",

@@ -74,12 +74,27 @@
                 else if (a === 'updScript') busyBtn(b, 'Updating the Google script…', FDNotices.updateScript().then(function (r) { api().toast(r.upToDate ? 'Already up to date' : 'Google script updated'); }));
                 else if (a === 'autoOn') busyBtn(b, 'Turning on…', FDNotices.autoOn().then(function (r) { api().toast(r.autoUpdate ? 'Automatic updates are on' + (r.warning ? ' – but: ' + r.warning : '') : 'Couldn’t turn them on', !r.autoUpdate || !!r.warning); }));
                 else if (a === 'recheck') { FDNotices.recheck(); api().toast('Checking…'); }
+                else if (a === 'reload') location.reload();
+                else if (a === 'exit') exitApp();
             });
         }
         el.classList.add('on'); draw();
         clearTimeout(open.t); open.t = setTimeout(close, 5 * 60000);
     }
     function close() { var el = $('health'); if (el) el.classList.remove('on'); }
+    /** ⏻ Exit – for screens with no keyboard or mouse. On a HouseRunner Raspberry Pi the browser was opened so it can close
+     *  itself (back to the Pi's desktop). Elsewhere browsers only let a page close itself in some cases – if it can't, say how. */
+    function exitApp() {
+        if (!confirm('Exit the dashboard? It starts again the next time this device is switched on.')) return;
+        try { window.close(); } catch (e) { /* not allowed */ }
+        setTimeout(function () {
+            var ua = navigator.userAgent;
+            var how = /iCUE|Corsair/i.test(ua) ? 'This screen is a widget inside Corsair iCUE, which can’t close it from here – change or remove the widget in iCUE on the computer.'
+                : /Linux/.test(ua) && !/Android/.test(ua) ? 'This browser won’t let the dashboard close itself. On a Raspberry Pi, run the setup line again (curl -sL houserunner.app/pi.sh | bash) – after that, Exit works. For now: plug in a keyboard and press Alt+F4.'
+                : 'This browser won’t let the dashboard close itself – close the window or tab (on a keyboard: Alt+F4, or Ctrl+W).';
+            api().toast(how, true);
+        }, 500);
+    }
     function draw() {
         var body = document.querySelector('#health .hl-body'); if (!body) return;
         var lv = level(), probs = problems(), N = window.FDNotices, L = (N && N.layout()) || {}, latest = (N && N.latest()) || {};
@@ -114,6 +129,8 @@
             '<button class="n-btn ghost" data-h="retry">Try the Sheet again</button>' +
             '<button class="n-btn ghost" data-h="save">Save a diagnostics report to this device</button>' +
             '<button class="n-btn ghost" data-h="forget">Disconnect this screen</button></div>' +
+            '<div class="hl-btns"><button class="n-btn ghost" data-h="reload">↻ Reload the screen</button>' +
+            '<button class="n-btn red" data-h="exit">⏻ Exit the dashboard</button></div>' +
             '</div></div>' + qrBlock() + '<div><div>' +
             '<p class="hl-foot">To email a report to support, use System → About & diagnostics (on a computer, or in Family Admin on your phone). ' +
             'Private details (access code, keys, addresses, names) are locked so only support can read them.</p></div></div>';
@@ -256,6 +273,6 @@
         },
         /** Something else that's wrong (key → text), or '' when it's fine again. */
         note: function (key, text) { if (text) H.notes[key] = text; else delete H.notes[key]; paint(); },
-        level: level, problems: problems, open: open,
+        level: level, problems: problems, open: open, exit: exitApp,
     };
 })();

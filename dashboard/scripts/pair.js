@@ -62,8 +62,9 @@
             '<p class="pr-code">Or type <span class="pr-c">' + esc(code) + '</span> on a phone or computer that’s already set up for your family: Family Admin → More → <b>Connect a display</b>, or houserunner.app → Home → <b>Type a display’s code</b></p>' +
             '<p class="pr-state">Waiting for your phone…</p>' +
             '<details class="pr-paste"><summary>Have a keyboard? Paste a dashboard link instead</summary><div class="connect-row"><input id="pairIn" placeholder="Paste your screen link" autocomplete="off" spellcheck="false"><button id="pairGo">Connect</button></div></details>' +
-            '</div></div>';
+            '</div></div><button class="n-btn ghost pr-exit" id="pairExit">⏻ Exit</button>';
         el.style.display = 'flex';
+        document.getElementById('pairExit').onclick = function () { if (window.FDHealth) FDHealth.exit(); };
         var go = function () { if (!api().connect(document.getElementById('pairIn').value)) api().toast('That isn’t a HouseRunner link', true); };
         document.getElementById('pairGo').onclick = go;
         document.getElementById('pairIn').onkeydown = function (e) { if (e.key === 'Enter') go(); };

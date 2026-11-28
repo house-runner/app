@@ -9,7 +9,7 @@
     <script>/* tr() is for iCUE; in a browser show the plain name */ if (/^tr\(/.test(document.title)) document.title = 'HouseRunner';</script>
     <link rel="icon" type="image/svg+xml" href="resources/icon.svg" /><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dashboard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.github.io https://houserunner.app; object-src 'none'; base-uri 'none'; form-action 'none';" />
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://fonts.googleapis.com https://script.google.com https://script.googleusercontent.com https://*.github.io https://houserunner.app; object-src 'none'; base-uri 'none'; form-action 'none';" />
     <meta name="x-icue-property" content="apiUrl" data-label="tr('Web app URL')" data-type="textfield" data-default="''" />
     <meta name="x-icue-property" content="accessCode" data-label="tr('Access code')" data-type="textfield" data-default="''" />
     <script type="application/json" id="x-icue-groups">
@@ -17,6 +17,7 @@
     </script>
     <link rel="stylesheet" href="./vendor/leaflet.css" />
     <link rel="stylesheet" href="./styles/style.css" />
+    <script src="./scripts/emoji.js"></script>
 </head>
 <body>
     <div id="app">

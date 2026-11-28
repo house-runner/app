@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.11.380",
+    "date": "2026-11-17",
+    "notes": [
+      "Pi setup line (curl -sL houserunner.app/pi.sh | bash) now restarts the Pi by itself at the end, and is safe to run again on a Pi that's already set up – it adds anything new, like the emoji font"
+    ]
+  },
+  {
     "version": "2026.11.379",
     "date": "2026-11-17",
     "notes": [

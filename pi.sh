@@ -30,7 +30,13 @@ sudo raspi-config nonint do_blanking 1 || true
 sudo raspi-config nonint do_boot_behaviour B4 || true
 
 echo "== The dashboard starts full-screen at every start-up"
-mkdir -p "$HOME/.local/bin"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/houserunner"
+# A tiny start page opens the dashboard as its own window, so the dashboard's ⏻ Exit button is allowed to close it
+# (back to the Pi's desktop) – screens with no keyboard or mouse need that.
+cat > "$HOME/.local/share/houserunner/start.html" <<HTML
+<!doctype html><meta charset="utf-8"><title>HouseRunner</title><body style="background:#0f141b">
+<script>var w = window.open('$URL', 'hrkiosk'); if (w) window.close(); else location.replace('$URL');</script>
+HTML
 cat > "$HOME/.local/bin/family-dashboard" <<SH
 #!/bin/bash
 # Wait up to two minutes for the internet, so the dashboard doesn't open on an error page.
@@ -38,7 +44,8 @@ for i in \$(seq 60); do curl -fsI --max-time 3 https://houserunner.app >/dev/nul
 B=\$(command -v chromium-browser || command -v chromium)
 exec "\$B" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble \\
   --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --disable-pinch \\
-  --overscroll-history-navigation=0 --password-store=basic --check-for-update-interval=31536000 "$URL"
+  --overscroll-history-navigation=0 --password-store=basic --check-for-update-interval=31536000 --disable-popup-blocking \\
+  --allow-file-access-from-files "file://$HOME/.local/share/houserunner/start.html"
 SH
 chmod +x "$HOME/.local/bin/family-dashboard"
 # Raspberry Pi OS desktop (labwc, since late 2024)
@@ -53,6 +60,19 @@ Name=Family Dashboard
 Exec=$HOME/.local/bin/family-dashboard
 X-GNOME-Autostart-enabled=true
 DT
+
+echo "== A HouseRunner icon on the desktop and in the menu, to start it again after Exit"
+mkdir -p "$HOME/.local/share/applications" "$HOME/Desktop"
+cat > "$HOME/.local/share/applications/houserunner.desktop" <<DT
+[Desktop Entry]
+Type=Application
+Name=HouseRunner
+Comment=Start the HouseRunner dashboard full screen
+Exec=$HOME/.local/bin/family-dashboard
+Icon=chromium
+Categories=Utility;
+DT
+cp "$HOME/.local/share/applications/houserunner.desktop" "$HOME/Desktop/houserunner.desktop"; chmod +x "$HOME/Desktop/houserunner.desktop"
 
 echo "== Fresh start every night at 4 am"
 ( sudo crontab -l 2>/dev/null | grep -v family-dashboard-reboot; echo "0 4 * * * /sbin/shutdown -r now # family-dashboard-reboot" ) | sudo crontab -

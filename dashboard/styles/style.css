@@ -1391,3 +1391,7 @@ body.fmt-phone .health .hl-card { width: 100%; max-height: none; height: 100%; b
 button:disabled, .btn:disabled, .btn[disabled] { opacity: .45 !important; filter: saturate(.35); cursor: not-allowed; }
 button[data-hrbusy] { cursor: progress !important; }
 html.hr-busy, html.hr-busy * { cursor: progress !important; }
+
+/* Status panel: Exit (red, as Delete elsewhere) */
+.n-btn.red { background: #dc2626; border-color: #dc2626; color: #fff; }
+.pair-screen .pr-exit { position: absolute; right: 1.2rem; bottom: 1.2rem; }
