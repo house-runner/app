@@ -10,32 +10,37 @@ houserunner.app/pi.sh.
   Night        HDMI switched off (the screen goes into standby). Touch doesn't work in standby, so this is only used
                when a push button or a motion sensor is switched on – they wake the screen. Without either, Night dims.
 
-Wake sources (optional, switched on in Status on the screen). All on header pins 1–8, so one 2×4 connector fits:
-  pin 2  5V      motion sensor (PIR, e.g. AM312) +
-  pin 3  GPIO2   push button's ring light + (through 100 Ω) – lit while the screen is asleep
-  pin 5  GPIO3   push button (other side to GND)
-  pin 6  GND     shared: push button, ring light −, motion sensor −
-  pin 7  GPIO4   motion sensor output
+Wake source (optional, chosen in Status on the screen): EITHER a push button OR a motion sensor, on GPIO12 and GPIO13 –
+the same two pins as the Grove digital socket on a ReSpeaker 2-Mics pHAT, so it works with or without one.
+  Push button     GPIO12 (pin 32) to GND (pin 34). Its ring light (3 V type): GPIO13 (pin 33) → 100 Ω → LED +, LED − → GND.
+                  The ring lights while the screen is asleep, so the button is easy to find in the dark.
+  Motion sensor   (PIR, e.g. AM312) output to GPIO12 (pin 32), − to GND (pin 34), + to 3.3 V: on the header, GPIO6
+                  (pin 31) – switched on as a 3.3 V supply (an AM312 needs well under 1 mA); on a ReSpeaker, its Grove VCC.
+  Direct on the header these are pins 31–34, so one 2×2 connector fits: 31 sensor +, 32 signal, 33 ring light, 34 GND.
 
-Endpoints (all GET, JSON):  /status   /mode?m=on|dim|off   /set?brightness=10..100&button=0|1&pir=0|1
+Endpoints (all GET, JSON):  /status   /mode?m=on|dim|off   /set?brightness=10..100&wake=none|button|pir
 """
 import json, os, re, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '3'
+VERSION = '4'
 PORT = 8737
-BUTTON_PIN, PIR_PIN, RING_PIN = 3, 4, 2   # header pins 5, 7, 3 – next to 5V (pin 2) and GND (pin 6)
+SIGNAL_PIN, RING_PIN, SUPPLY_PIN = 12, 13, 6   # header pins 32, 33, 31 (GND 34) – GPIO12/13 = ReSpeaker Grove socket
 CONF = os.path.expanduser('~/.config/houserunner/screen.json')
 lock = threading.Lock()
 state = {'mode': 'on', 'sensorAt': 0, 'ddc': None, 'output': None, 'sensors': False}
-conf = {'brightness': None, 'button': False, 'pir': False}
+conf = {'brightness': None, 'wake': 'none'}
 
 
 def load():
     try:
         with open(CONF) as f: conf.update(json.load(f))
     except Exception: pass
+    if 'button' in conf or 'pir' in conf:                           # settings from helper versions 1–3
+        conf['wake'] = 'button' if conf.get('button') else 'pir' if conf.get('pir') else 'none'
+    if conf.get('wake') not in ('none', 'button', 'pir'): conf['wake'] = 'none'
+    conf.pop('button', None); conf.pop('pir', None)
 
 
 def save():
@@ -80,7 +85,7 @@ def normal():
 
 
 def can_switch_off():
-    return state['sensors'] and (conf.get('button') or conf.get('pir'))
+    return state['sensors'] and conf.get('wake') in ('button', 'pir')
 
 
 def set_mode(m):
@@ -104,33 +109,42 @@ def set_mode(m):
 
 # ------------------------------------------------------------------ push button and motion sensor
 def ring():
-    """The push button's ring light: on while the screen is asleep (and the button is switched on), off otherwise."""
-    led = getattr(start_sensors, 'ring', None)
+    """The push button's ring light: on while the screen is asleep, off otherwise (and off with a motion sensor)."""
+    led = dev.get('ring')
     if led:
-        try: led.value = 1 if (conf.get('button') and state['mode'] != 'on') else 0
+        try: led.value = 1 if (conf.get('wake') == 'button' and state['mode'] != 'on') else 0
         except Exception: pass
 
 
-def sensor(kind):
-    if not conf.get(kind): return
+def sensor():
     state['sensorAt'] = int(time.time() * 1000)
     if state['mode'] != 'on': set_mode('on')
 
 
+dev = {}
+
+
 def start_sensors():
+    """(Re)set GPIO12/13 (and GPIO6) for the chosen wake source."""
+    for d in dev.values():
+        try: d.close()
+        except Exception: pass
+    dev.clear()
     try:
         from gpiozero import Button, DigitalInputDevice, LED
     except Exception:
-        return
+        state['sensors'] = False; return
     try:
-        b = Button(BUTTON_PIN, pull_up=True, bounce_time=0.05)
-        b.when_pressed = lambda: sensor('button')
-        p = DigitalInputDevice(PIR_PIN, pull_up=False)
-        p.when_activated = lambda: sensor('pir')
-        start_sensors.keep = (b, p)
+        w = conf.get('wake')
+        if w == 'button':
+            dev['in'] = Button(SIGNAL_PIN, pull_up=True, bounce_time=0.05)
+            dev['in'].when_pressed = sensor
+            dev['ring'] = LED(RING_PIN)
+        elif w == 'pir':
+            dev['supply'] = LED(SUPPLY_PIN); dev['supply'].on()          # 3.3 V for the sensor (header wiring)
+            dev['in'] = DigitalInputDevice(SIGNAL_PIN, pull_up=False)
+            dev['in'].when_activated = sensor
         state['sensors'] = True
-        try: start_sensors.ring = LED(RING_PIN)
-        except Exception: pass
         ring()
     except Exception:
         state['sensors'] = False
@@ -160,8 +174,9 @@ class H(BaseHTTPRequestHandler):
             if 'brightness' in q:
                 try: conf['brightness'] = max(10, min(100, int(float(q['brightness']))))
                 except ValueError: pass
-            for k in ('button', 'pir'):
-                if k in q: conf[k] = q[k] in ('1', 'true', 'yes', 'on')
+            w = q.get('wake') or ('button' if q.get('button') == '1' else 'pir' if q.get('pir') == '1' else None)
+            if w in ('none', 'button', 'pir') and w != conf.get('wake'):
+                conf['wake'] = w; save(); start_sensors()
             save()
             if state['mode'] == 'on' and state['ddc'] and 'brightness' in q: ddc_set(normal())
             if state['mode'] == 'off' and not can_switch_off(): set_mode('dim')
@@ -171,9 +186,9 @@ class H(BaseHTTPRequestHandler):
         self.head()
         self.wfile.write(json.dumps({
             'ok': True, 'app': 'houserunner-screen', 'version': VERSION, 'mode': state['mode'],
-            'ddc': bool(state['ddc']), 'brightness': normal(), 'button': bool(conf.get('button')), 'pir': bool(conf.get('pir')),
+            'ddc': bool(state['ddc']), 'brightness': normal(), 'wake': conf.get('wake'), 'button': conf.get('wake') == 'button', 'pir': conf.get('wake') == 'pir',
             'sensors': state['sensors'], 'canOff': bool(can_switch_off()), 'sensorAt': state['sensorAt'],
-            'pins': {'button': BUTTON_PIN, 'pir': PIR_PIN, 'ring': RING_PIN}, 'output': state['output']}).encode())
+            'pins': {'signal': SIGNAL_PIN, 'ring': RING_PIN, 'supply': SUPPLY_PIN}, 'output': state['output']}).encode())
 
 
 def main():

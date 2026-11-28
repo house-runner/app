@@ -1,9 +1,9 @@
 {
-  "app": "2026.11.389",
+  "app": "2026.11.390",
   "script": "2026.11.144",
   "date": "2026-11-28",
   "notes": [
-    "Raspberry Pi: push button, its light ring and the motion sensor moved to header pins 1–8 (5V pin 2, light pin 3, button pin 5, GND pin 6, sensor pin 7) so one 2×4 connector fits all of them – rewire if you used the earlier pins, and run the setup line again (curl -sL houserunner.app/pi.sh | bash)"
+    "Raspberry Pi: the wake source is now EITHER a push button OR a motion sensor, on GPIO12/GPIO13 – the Grove socket of a ReSpeaker 2-Mics pHAT, or header pins 31–34 (one 2×2 connector). Choose it in Status → This screen. Rewire if you used the earlier pins, and run the setup line again (curl -sL houserunner.app/pi.sh | bash)"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
