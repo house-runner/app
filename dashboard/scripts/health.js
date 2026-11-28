@@ -147,13 +147,14 @@
                 : '<p class="hl-upd-ok">This screen doesn’t let the Pi change its brightness, so it shows black when asleep.</p>') +
             '<p class="hl-note">What wakes it at night (Night switches the screen right off – a touch can’t wake it then). Wired to GPIO12 and GPIO13 – the ReSpeaker’s Grove socket, or header pins 31–34:</p>' +
             (S.sensors !== false || w !== 'none' ? '<div class="hl-btns">' + opt('none', 'Nothing') + opt('button', 'Push button') + opt('pir', 'Motion sensor') + '</div>' : '') +
-            (w === 'none' ? '<p class="hl-note">Nothing chosen, so at night the screen only dims – a touch still wakes it.</p>'
+            '<div class="hl-btns"><button class="n-btn' + (S.b17 ? '' : ' ghost') + '" data-h="scr-b17">' + (S.b17 ? '✔ ' : '') + 'Button on GPIO17 <small>(pin 11 – the ReSpeaker’s own button)</small></button></div>' +
+            (w === 'none' && !S.b17 ? '<p class="hl-note">Nothing chosen, so at night the screen only dims – a touch still wakes it. (A press of a GPIO17 button always wakes it.)</p>'
                 : S.sensors ? '' : '<p class="hl-note">⚠ The Pi’s pins can’t be read, so at night the screen only dims – a touch still wakes it.</p>');
     }
     function screenSet(a, b) {
         var S = window.FDSleep && FDSleep.helper(); if (!S) return;
         var q = a === 'scr-dn' ? 'brightness=' + Math.max(10, S.brightness - 10) : a === 'scr-up' ? 'brightness=' + Math.min(100, S.brightness + 10)
-            : /^scr-(none|button|pir)$/.test(a) ? 'wake=' + a.slice(4) : '';
+            : /^scr-(none|button|pir)$/.test(a) ? 'wake=' + a.slice(4) : a === 'scr-b17' ? 'b17=' + (S.b17 ? 0 : 1) : '';
         if (!q) return;
         b.disabled = true;
         FDSleep.helperSet(q).then(function () { draw(); }, function () { api().toast('Couldn’t reach this screen’s helper', true); draw(); });

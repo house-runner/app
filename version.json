@@ -1,9 +1,9 @@
 {
-  "app": "2026.11.390",
+  "app": "2026.11.391",
   "script": "2026.11.144",
   "date": "2026-11-28",
   "notes": [
-    "Raspberry Pi: the wake source is now EITHER a push button OR a motion sensor, on GPIO12/GPIO13 – the Grove socket of a ReSpeaker 2-Mics pHAT, or header pins 31–34 (one 2×2 connector). Choose it in Status → This screen. Rewire if you used the earlier pins, and run the setup line again (curl -sL houserunner.app/pi.sh | bash)"
+    "Raspberry Pi: a push button on GPIO17 (pin 11, GND on pin 9 – the ReSpeaker 2-Mics pHAT's own button) now wakes the screen too, as well as the button or motion sensor on GPIO12. Tick 'Button on GPIO17' in Status → This screen. Run the setup line again (curl -sL houserunner.app/pi.sh | bash) to get it"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",

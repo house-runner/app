@@ -17,6 +17,8 @@ the same two pins as the Grove digital socket on a ReSpeaker 2-Mics pHAT, so it 
   Motion sensor   (PIR, e.g. AM312) output to GPIO12 (pin 32), − to GND (pin 34), + to 3.3 V: on the header, GPIO6
                   (pin 31) – switched on as a 3.3 V supply (an AM312 needs well under 1 mA); on a ReSpeaker, its Grove VCC.
   Direct on the header these are pins 31–34, so one 2×2 connector fits: 31 sensor +, 32 signal, 33 ring light, 34 GND.
+Also, always: a push button on GPIO17 (pin 11, GND on pin 9 next to it) – the ReSpeaker's own button is wired there.
+  A press always wakes the screen. Tick "Button on GPIO17" in Status so Night may switch the screen off.
 
 Endpoints (all GET, JSON):  /status   /mode?m=on|dim|off   /set?brightness=10..100&wake=none|button|pir
 """
@@ -24,13 +26,14 @@ import json, os, re, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '4'
+VERSION = '5'
 PORT = 8737
 SIGNAL_PIN, RING_PIN, SUPPLY_PIN = 12, 13, 6   # header pins 32, 33, 31 (GND 34) – GPIO12/13 = ReSpeaker Grove socket
+B17_PIN = 17                                     # header pin 11 (GND 9) – the ReSpeaker's own button
 CONF = os.path.expanduser('~/.config/houserunner/screen.json')
 lock = threading.Lock()
 state = {'mode': 'on', 'sensorAt': 0, 'ddc': None, 'output': None, 'sensors': False}
-conf = {'brightness': None, 'wake': 'none'}
+conf = {'brightness': None, 'wake': 'none', 'b17': False}
 
 
 def load():
@@ -85,7 +88,7 @@ def normal():
 
 
 def can_switch_off():
-    return state['sensors'] and conf.get('wake') in ('button', 'pir')
+    return state['sensors'] and (conf.get('wake') in ('button', 'pir') or bool(conf.get('b17')))
 
 
 def set_mode(m):
@@ -112,7 +115,7 @@ def ring():
     """The push button's ring light: on while the screen is asleep, off otherwise (and off with a motion sensor)."""
     led = dev.get('ring')
     if led:
-        try: led.value = 1 if (conf.get('wake') == 'button' and state['mode'] != 'on') else 0
+        try: led.value = 1 if ((conf.get('wake') == 'button' or conf.get('b17')) and conf.get('wake') != 'pir' and state['mode'] != 'on') else 0
         except Exception: pass
 
 
@@ -139,11 +142,16 @@ def start_sensors():
         if w == 'button':
             dev['in'] = Button(SIGNAL_PIN, pull_up=True, bounce_time=0.05)
             dev['in'].when_pressed = sensor
+        if w != 'pir':
             dev['ring'] = LED(RING_PIN)
-        elif w == 'pir':
+        if w == 'pir':
             dev['supply'] = LED(SUPPLY_PIN); dev['supply'].on()          # 3.3 V for the sensor (header wiring)
             dev['in'] = DigitalInputDevice(SIGNAL_PIN, pull_up=False)
             dev['in'].when_activated = sensor
+        try:                                                             # always listened to (if the pin is free)
+            dev['b17'] = Button(B17_PIN, pull_up=True, bounce_time=0.05)
+            dev['b17'].when_pressed = sensor
+        except Exception: pass
         state['sensors'] = True
         ring()
     except Exception:
@@ -177,6 +185,7 @@ class H(BaseHTTPRequestHandler):
             w = q.get('wake') or ('button' if q.get('button') == '1' else 'pir' if q.get('pir') == '1' else None)
             if w in ('none', 'button', 'pir') and w != conf.get('wake'):
                 conf['wake'] = w; save(); start_sensors()
+            if 'b17' in q: conf['b17'] = q['b17'] in ('1', 'true', 'yes', 'on')
             save()
             if state['mode'] == 'on' and state['ddc'] and 'brightness' in q: ddc_set(normal())
             if state['mode'] == 'off' and not can_switch_off(): set_mode('dim')
@@ -186,9 +195,9 @@ class H(BaseHTTPRequestHandler):
         self.head()
         self.wfile.write(json.dumps({
             'ok': True, 'app': 'houserunner-screen', 'version': VERSION, 'mode': state['mode'],
-            'ddc': bool(state['ddc']), 'brightness': normal(), 'wake': conf.get('wake'), 'button': conf.get('wake') == 'button', 'pir': conf.get('wake') == 'pir',
+            'ddc': bool(state['ddc']), 'brightness': normal(), 'wake': conf.get('wake'), 'button': conf.get('wake') == 'button', 'pir': conf.get('wake') == 'pir', 'b17': bool(conf.get('b17')),
             'sensors': state['sensors'], 'canOff': bool(can_switch_off()), 'sensorAt': state['sensorAt'],
-            'pins': {'signal': SIGNAL_PIN, 'ring': RING_PIN, 'supply': SUPPLY_PIN}, 'output': state['output']}).encode())
+            'pins': {'signal': SIGNAL_PIN, 'ring': RING_PIN, 'supply': SUPPLY_PIN, 'button17': B17_PIN}, 'output': state['output']}).encode())
 
 
 def main():

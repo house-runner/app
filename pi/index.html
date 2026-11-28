@@ -69,7 +69,8 @@
    <li><b>Push button</b> – between GPIO12 (Grove yellow, or pin 32) and GND (Grove black, or pin 34). If it has a light ring (3 V type): GPIO13 (Grove white, or pin 33) through a <b>100 Ω resistor</b> to the light’s +, and its − to GND. It lights while the screen is asleep.</li>
    <li><b>Motion sensor</b> (a PIR such as the AM312) – output to GPIO12 (Grove yellow, or pin 32), − to GND (Grove black, or pin 34), + to 3.3 V (Grove red, or pin 31 – the Pi switches it on as the sensor’s supply).</li>
   </ul>
-  <p>Then on the screen, tap the version number at the bottom of the side bar → <b>This screen</b>, and choose <b>Push button</b> or <b>Motion sensor</b>. The screen’s own brightness is set there too.</p>
+  <p><b>GPIO17 button too:</b> a push button between <b>GPIO17 (pin 11)</b> and <b>GND (pin 9)</b> – the two pins are next to each other – always wakes the screen. On a ReSpeaker that’s its own on-board button. It can be fitted as well as the button or sensor above.</p>
+  <p>Then on the screen, tap the version number at the bottom of the side bar → <b>This screen</b>, and choose <b>Push button</b> or <b>Motion sensor</b> (and tick <b>Button on GPIO17</b> if you have one). The screen’s own brightness is set there too.</p>
   <p class="mute">The pins are the same on a Raspberry Pi 4 and 5. With nothing chosen, the screen only dims at night, so a touch still wakes it.</p>
  </div>
 

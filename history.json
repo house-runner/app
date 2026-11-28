@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.11.391",
+    "date": "2026-11-28",
+    "notes": [
+      "Raspberry Pi: a push button on GPIO17 (pin 11, GND on pin 9 – the ReSpeaker 2-Mics pHAT's own button) now wakes the screen too, as well as the button or motion sensor on GPIO12. Tick 'Button on GPIO17' in Status → This screen. Run the setup line again (curl -sL houserunner.app/pi.sh | bash) to get it"
+    ]
+  },
+  {
     "version": "2026.11.390",
     "date": "2026-11-28",
     "notes": [

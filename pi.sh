@@ -67,6 +67,7 @@ echo "== Screen helper: backlight dimming, screen off at night, push button / mo
 # HDMI off at night. Wake source: EITHER a push button OR a motion sensor (PIR), on GPIO12/GPIO13 – the Grove socket of a
 # ReSpeaker 2-Mics pHAT, or header pins 31-34 (one 2x2 connector): 31 PIR + (GPIO6 as 3.3 V), 32 signal (button or PIR
 # output), 33 button light + via 100 ohms (lit while the screen is asleep), 34 GND.
+# Also a push button on GPIO17 (pin 11, GND pin 9) – the ReSpeaker's own button – always wakes the screen.
 # Both are switched on in the screen's Status (tap the version number at the bottom of the side bar).
 sudo apt-get install -y ddcutil wlr-randr python3-gpiozero || true
 echo i2c-dev | sudo tee /etc/modules-load.d/houserunner-i2c.conf >/dev/null; sudo modprobe i2c-dev 2>/dev/null || true
