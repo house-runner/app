@@ -4,6 +4,8 @@
 # Needs: Raspberry Pi 4 or 5, Raspberry Pi OS (64-bit, "with desktop", Bookworm or later), a screen, the internet.
 # Run once, in a terminal on the Pi:
 #     curl -sL houserunner.app/pi.sh | bash
+# Safe to run again on a Pi that's already set up – it brings it up to date (e.g. adds the emoji font) and restarts it.
+# Add  --no-restart  to skip the restart at the end.
 # Add  --wifi-setup  (curl -sL houserunner.app/pi.sh | bash -s -- --wifi-setup) to also install a "join my Wi-Fi from your phone" hotspot for the
 # first start – for cards prepared for someone else's home.
 #
@@ -13,7 +15,8 @@
 # so a card made today still works, and is up to date, a year from now.
 set -e
 URL="https://houserunner.app/dashboard/"
-WIFI_SETUP=0; [ "$1" = "--wifi-setup" ] && WIFI_SETUP=1
+WIFI_SETUP=0; RESTART=1
+for a in "$@"; do [ "$a" = "--wifi-setup" ] && WIFI_SETUP=1; [ "$a" = "--no-restart" ] && RESTART=0; done
 
 echo "== HouseRunner: setting up this Pi as a dashboard screen (this takes a few minutes)"
 sudo apt-get update
@@ -61,4 +64,11 @@ if [ "$WIFI_SETUP" = "1" ]; then
 fi
 
 echo
-echo "Done. Restart the Pi (type: sudo reboot). The dashboard opens full screen and shows a code – connect it at houserunner.app (Home → Type a display’s code)."
+echo "Done. The dashboard opens full screen after the restart and shows a code – connect it at houserunner.app (Home → Type a display’s code)."
+if [ "$RESTART" = "1" ]; then
+  echo "Restarting in 10 seconds… (press Ctrl+C to stop the restart)"
+  sleep 10
+  sudo reboot
+else
+  echo "Restart the Pi when you're ready (type: sudo reboot)."
+fi

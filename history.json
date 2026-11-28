@@ -1,5 +1,13 @@
 [
   {
+    "version": "2026.11.379",
+    "date": "2026-11-17",
+    "notes": [
+      "Raspberry Pi: emoji (weather, holiday icons…) no longer show as empty boxes – the screen loads Google's emoji font when the computer has none",
+      "Pi setup script now installs the emoji font too"
+    ]
+  },
+  {
     "version": "2026.11.378",
     "date": "2026-11-17",
     "notes": [
