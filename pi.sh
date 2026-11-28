@@ -44,7 +44,7 @@ for i in \$(seq 60); do curl -fsI --max-time 3 https://houserunner.app >/dev/nul
 B=\$(command -v chromium-browser || command -v chromium)
 exec "\$B" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble \\
   --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --disable-pinch \\
-  --overscroll-history-navigation=0 --password-store=basic --check-for-update-interval=31536000 --disable-popup-blocking \\
+  --overscroll-history-navigation=0 --password-store=basic --check-for-update-interval=31536000 --disable-popup-blocking --touch-events=enabled \\
   --allow-file-access-from-files "file://$HOME/.local/share/houserunner/start.html"
 SH
 chmod +x "$HOME/.local/bin/family-dashboard"

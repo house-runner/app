@@ -1,5 +1,13 @@
 [
   {
+    "version": "2026.11.385",
+    "date": "2026-11-17",
+    "notes": [
+      "Homework timer: one left running for more than 4 hours is treated as forgotten – it shows as stopped and counts 4 hours at most; pressing Start begins a fresh one",
+      "Homework timer: with a time target, the running timer on the Stop button counts down what's left (e.g. 12:30 to go), then shows ✅ target done"
+    ]
+  },
+  {
     "version": "2026.11.384",
     "date": "2026-11-17",
     "notes": [

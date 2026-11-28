@@ -1,9 +1,10 @@
 {
-  "app": "2026.11.385",
+  "app": "2026.11.386",
   "script": "2026.11.143",
   "date": "2026-11-17",
   "notes": [
-    "Google script 2026.11.143: the faster settings read now always starts fresh for each request (safety fix to 2026.11.141)"
+    "Homework timer: one left running for more than 4 hours is treated as forgotten – it shows as stopped and counts 4 hours at most; pressing Start begins a fresh one",
+    "Homework timer: with a time target, the running timer on the Stop button counts down what's left (e.g. 12:30 to go), then shows ✅ target done"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
