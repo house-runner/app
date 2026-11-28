@@ -1,5 +1,14 @@
 [
   {
+    "version": "2026.11.378",
+    "date": "2026-11-17",
+    "notes": [
+      "Phone guide: starts with how to use it; each step shows the instructions first in bigger writing, then the clip",
+      "New clips throughout: a pointer clicks and the picture zooms in on where to click; HouseRunner's own steps show the whole step on screen with its blue button",
+      "Each step says what to do if Google or setup skips it"
+    ]
+  },
+  {
     "version": "2026.11.377",
     "date": "2026-11-17",
     "notes": [

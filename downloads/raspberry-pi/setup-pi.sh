@@ -19,6 +19,7 @@ echo "== HouseRunner: setting up this Pi as a dashboard screen (this takes a few
 sudo apt-get update
 sudo apt-get install -y chromium-browser 2>/dev/null || sudo apt-get install -y chromium
 sudo apt-get install -y unattended-upgrades curl
+sudo apt-get install -y fonts-noto-color-emoji || true   # emoji (weather, holidays…) – without it they show as empty boxes
 sudo dpkg-reconfigure -f noninteractive unattended-upgrades || true
 
 echo "== Screen stays on (the dashboard has its own sleep screen) and the Pi logs in by itself"

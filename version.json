@@ -1,12 +1,11 @@
 {
-  "app": "2026.11.378",
+  "app": "2026.11.379",
   "script": "2026.11.140",
   "date": "2026-11-17",
   "notes": [
-    "Saving the family (and reading your Sheet) is much faster: the Sheet is read about 5 times less – from ~190 reads down to ~37 for a family save",
-    "The calendar's 'still saving' wait shows a running count and asks you not to refresh",
-    "Make your Google Sheet: one QR code at the top for a step-by-step phone guide to the whole page; steps numbered 1–5, Google's screens within each lettered A, B, C",
-    "New click-through clips for choosing your account and signing in to HouseRunner"
+    "Phone guide: starts with how to use it; each step shows the instructions first in bigger writing, then the clip",
+    "New clips throughout: a pointer clicks and the picture zooms in on where to click; HouseRunner's own steps show the whole step on screen with its blue button",
+    "Each step says what to do if Google or setup skips it"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
