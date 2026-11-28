@@ -292,7 +292,8 @@
               '<div class="bar-lbl hw-left" data-goal="' + t.minutes + '"></div>'
             : '<div class="hw-none">' + (t ? 'No homework time set for today.' : 'No homework time target set.') + '</div>';
         var btn = run
-            ? '<button class="hw-go stop" data-act="hwstop" data-boy="' + bi + '">⏹ Stop <span class="hw-run" data-start="' + h.running + '">0:00</span></button>'
+            ? '<button class="hw-go stop" data-act="hwstop" data-boy="' + bi + '">⏹ Stop <span class="hw-run" data-start="' + h.running + '"' +
+                (t && (t.per === 'week' || t.today) ? ' data-left="' + Math.max(0, (t.minutes - (h.minutes || 0)) * 60) + '"' : '') + '>0:00</span></button>'
             : '<button class="hw-go" data-act="hwstart" data-boy="' + bi + '">▶ Start homework</button>';
         var list = tasks.length ? tasks.map(function (x) {
             return '<button class="todo' + (x.done ? ' done' : '') + '" data-act="hwtask" data-boy="' + bi + '" data-id="' + esc(x.id) + '"><span class="box"></span><span>' + esc(x.text) + '</span>' + (x.done ? '' : hwDue(x.due)) + '</button>';
@@ -308,8 +309,11 @@
     function hwTick() {
         var now = Date.now();
         Array.prototype.forEach.call(document.querySelectorAll('.hw-run'), function (e) {
-            var sec = Math.max(0, Math.floor((now - Number(e.getAttribute('data-start'))) / 1000));
-            e.textContent = (sec >= 3600 ? Math.floor(sec / 3600) + ':' + ('0' + Math.floor(sec % 3600 / 60)).slice(-2) : Math.floor(sec / 60)) + ':' + ('0' + sec % 60).slice(-2);
+            var sec = Math.max(0, Math.floor((now - Number(e.getAttribute('data-start'))) / 1000)), left = e.getAttribute('data-left');
+            var clock = function (x) { return (x >= 3600 ? Math.floor(x / 3600) + ':' + ('0' + Math.floor(x % 3600 / 60)).slice(-2) : Math.floor(x / 60)) + ':' + ('0' + x % 60).slice(-2); };
+            // With a target: counts down what's left of it; without one, counts up the time so far
+            if (left !== null) { var l = Number(left) - sec; e.textContent = l > 0 ? clock(l) + ' to go' : '✅ target done'; }
+            else e.textContent = clock(Math.min(sec, 4 * 3600));
         });
         Array.prototype.forEach.call(document.querySelectorAll('.hw-mins'), function (e) {
             var st = Number(e.getAttribute('data-start')), m = Number(e.getAttribute('data-base')) + (st ? Math.min(240, (now - st) / 6e4) : 0);

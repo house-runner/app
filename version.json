@@ -1,9 +1,9 @@
 {
-  "app": "2026.11.384",
-  "script": "2026.11.142",
+  "app": "2026.11.385",
+  "script": "2026.11.143",
   "date": "2026-11-17",
   "notes": [
-    "Screens load from the Google Sheet faster: the Sheet's settings tab is read once per request instead of for every setting – about 3–4 times fewer Sheet reads for each screen update (layout 17→4, a page 42→12)"
+    "Google script 2026.11.143: the faster settings read now always starts fresh for each request (safety fix to 2026.11.141)"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",

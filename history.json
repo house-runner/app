@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.11.384",
+    "date": "2026-11-17",
+    "notes": [
+      "Google script 2026.11.142: the faster settings read now always starts fresh for each request (safety fix to 2026.11.141)"
+    ]
+  },
+  {
     "version": "2026.11.383",
     "date": "2026-11-17",
     "notes": [

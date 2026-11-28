@@ -17,7 +17,7 @@
 
 // The family's time zone (Configurator → System → Locations & home). Kept in the script's properties so every run can read it cheaply.
 const TZ = (function () { try { return PropertiesService.getScriptProperties().getProperty('tz') || 'Europe/London'; } catch (e) { return 'Europe/London'; } })();
-const SCRIPT_VERSION = '2026.11.142';      // compared with version.json on GitHub to tell families when to update
+const SCRIPT_VERSION = '2026.11.143';      // compared with version.json on GitHub to tell families when to update
 const APPS_DEFAULT = 'https://houserunner.app/';
 /** The apps address: the old GitHub address (before November 2026) counts as the default, so every family moves to houserunner.app. */
 function appsAddr_() { const a = String(inst_('AppsAddress') || ''); return !a || /russm1981\.github\.io\/family-apps/i.test(a) ? APPS_DEFAULT : a; }
@@ -1242,7 +1242,11 @@ function hwFor_(name, hw, today, dow) {
   let mins = 0, running = 0;
   hw.log.filter(r => String(r.Boy) === name).forEach(r => {
     const st = hwMs_(r.Start), en = hwMs_(r.End);
-    if (!en) { running = st; return; }      // the screen counts a running timer itself, second by second
+    if (!en) {
+      if (Date.now() - st < HW_MAX_MS) { running = st; return; }      // the screen counts a running timer itself, second by second
+      if (st >= from) mins += HW_MAX_MS / 6e4;                        // left running for hours: counts as 4 hours at most, and shows as stopped
+      return;
+    }
     if (st >= from) mins += Number(r.Minutes) || (en - st) / 6e4;
   });
   const tasks = hw.tasks.filter(x => forBoy_(x.Boy, name) && (!x.Done || dateStr_(x.Done) === today)).map(x => ({
@@ -1252,12 +1256,17 @@ function hwFor_(name, hw, today, dow) {
     minutes: Math.floor(mins), running: running, tasks: tasks,
   };
 }
+const HW_MAX_MS = 4 * 3600000;      // a homework timer left on longer than this was forgotten
 function hwTimer_(boy, start) {
   requireBoy_(boy);
   ensureTabsOnce_();
   const sh = sheet_('hwLog'), data = sh.getDataRange().getValues();
   let row = -1;
   for (let i = data.length - 1; i >= 1; i--) if (String(data[i][1]) === boy && data[i][2] && !data[i][3]) { row = i; break; }
+  if (start && row >= 0 && Date.now() - hwMs_(data[row][2]) >= HW_MAX_MS) {      // a forgotten timer: close it at 4 hours, then start afresh
+    const st = hwMs_(data[row][2]);
+    sh.getRange(row + 1, 4, 1, 2).setValues([["'" + (st + HW_MAX_MS), HW_MAX_MS / 6e4]]); row = -1;
+  }
   if (start && row < 0) sh.appendRow([newId_(), boy, "'" + Date.now(), '', '']);
   if (!start && row >= 0) {
     const st = hwMs_(data[row][2]), en = Date.now();
