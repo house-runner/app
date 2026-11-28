@@ -45,6 +45,7 @@ B=\$(command -v chromium-browser || command -v chromium)
 exec "\$B" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble \\
   --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --disable-pinch \\
   --overscroll-history-navigation=0 --password-store=basic --check-for-update-interval=31536000 --disable-popup-blocking --touch-events=enabled \\
+  --disable-features=LocalNetworkAccessChecks \\
   --allow-file-access-from-files "file://$HOME/.local/share/houserunner/start.html"
 SH
 chmod +x "$HOME/.local/bin/family-dashboard"
@@ -60,6 +61,27 @@ Name=Family Dashboard
 Exec=$HOME/.local/bin/family-dashboard
 X-GNOME-Autostart-enabled=true
 DT
+
+echo "== Screen helper: backlight dimming, screen off at night, push button / motion sensor to wake it"
+# The dashboard asks it (over http://127.0.0.1:8737, only this Pi can reach it) to dim the backlight (DDC/CI) and to switch
+# HDMI off at night. Push button: GPIO26 (pin 37) to GND. Motion sensor (PIR, e.g. AM312): 5V, GND, output to GPIO17 (pin 11).
+# Both are switched on in the screen's Status (tap the version number at the bottom of the side bar).
+sudo apt-get install -y ddcutil wlr-randr python3-gpiozero || true
+echo i2c-dev | sudo tee /etc/modules-load.d/houserunner-i2c.conf >/dev/null; sudo modprobe i2c-dev 2>/dev/null || true
+sudo usermod -aG i2c,gpio "$USER" 2>/dev/null || true
+curl -fsSL https://houserunner.app/pi/houserunner-screen.py -o "$HOME/.local/bin/houserunner-screen" && chmod +x "$HOME/.local/bin/houserunner-screen" || echo "(couldn't download the screen helper – run this line again later)"
+grep -q houserunner-screen "$HOME/.config/labwc/autostart" 2>/dev/null || echo "$HOME/.local/bin/houserunner-screen &" >> "$HOME/.config/labwc/autostart"
+cat > "$HOME/.config/autostart/houserunner-screen.desktop" <<DT
+[Desktop Entry]
+Type=Application
+Name=HouseRunner screen helper
+Exec=$HOME/.local/bin/houserunner-screen
+X-GNOME-Autostart-enabled=true
+DT
+# Let the dashboard (houserunner.app) talk to the helper on this Pi without Chromium asking each time.
+for d in /etc/chromium/policies/managed /etc/chromium-browser/policies/managed; do
+  sudo mkdir -p "$d" && echo '{"LocalNetworkAccessAllowedForUrls": ["https://houserunner.app"]}' | sudo tee "$d/houserunner.json" >/dev/null
+done
 
 echo "== A HouseRunner icon on the desktop and in the menu, to start it again after Exit"
 mkdir -p "$HOME/.local/share/applications" "$HOME/Desktop"

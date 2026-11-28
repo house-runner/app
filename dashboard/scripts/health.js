@@ -76,6 +76,7 @@
                 else if (a === 'recheck') { FDNotices.recheck(); api().toast('Checking…'); }
                 else if (a === 'reload') location.reload();
                 else if (a === 'exit') exitApp();
+                else if (/^scr/.test(a)) screenSet(a, b);
             });
         }
         el.classList.add('on'); draw();
@@ -125,7 +126,7 @@
                 vrow('If it gets stuck', healText()) +
                 vrow('Last answer from the Sheet', H.at ? new Date(H.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'none yet', !H.ok) +
                 (PLAT ? '<tr><td colspan="2"><h3>This device</h3></td></tr>' + window.FDPlatformRows(PLAT).map(function (r) { return vrow(r[0], r[1]); }).join('') : '') +
-            '</table><div class="hl-btns"><button class="n-btn" data-h="check"' + (checking ? ' disabled' : '') + '>' + (checking ? 'Checking every widget…' : 'Check everything now') + '</button>' +
+            '</table>' + screenBlock() + '<div class="hl-btns"><button class="n-btn" data-h="check"' + (checking ? ' disabled' : '') + '>' + (checking ? 'Checking every widget…' : 'Check everything now') + '</button>' +
             '<button class="n-btn ghost" data-h="retry">Try the Sheet again</button>' +
             '<button class="n-btn ghost" data-h="save">Save a diagnostics report to this device</button>' +
             '<button class="n-btn ghost" data-h="forget">Disconnect this screen</button></div>' +
@@ -134,6 +135,29 @@
             '</div></div>' + qrBlock() + '<div><div>' +
             '<p class="hl-foot">To email a report to support, use System → About & diagnostics (on a computer, or in Family Admin on your phone). ' +
             'Private details (access code, keys, addresses, names) are locked so only support can read them.</p></div></div>';
+    }
+    /** This screen (HouseRunner Raspberry Pi with its screen helper): its own brightness, and what wakes it at night. */
+    function screenBlock() {
+        var S = window.FDSleep && FDSleep.helper(); if (!S) return '';
+        var tog = function (k, on, label, pin) {
+            return '<button class="n-btn' + (on ? '' : ' ghost') + '" data-h="scr-' + k + '">' + (on ? '✔ ' : '') + label + ' <small>(' + pin + ')</small></button>';
+        };
+        return '<h3>This screen</h3>' +
+            (S.ddc ? '<div class="hl-btns hl-scr"><span>Brightness <b>' + S.brightness + '%</b></span>' +
+                '<button class="n-btn ghost" data-h="scr-dn">− Dimmer</button><button class="n-btn ghost" data-h="scr-up">+ Brighter</button></div>'
+                : '<p class="hl-upd-ok">This screen doesn’t let the Pi change its brightness, so it shows black when asleep.</p>') +
+            '<p class="hl-note">Wakes it at night (Night switches the screen right off – a touch can’t wake it then):</p>' +
+            (S.sensors ? '<div class="hl-btns">' + tog('button', S.button, 'Push button', 'GPIO26, pin 37') + tog('pir', S.pir, 'Motion sensor', 'GPIO17, pin 11') + '</div>' +
+                (S.button || S.pir ? '' : '<p class="hl-note">Neither is on, so at night the screen only dims – a touch still wakes it.</p>')
+                : '<p class="hl-note">The Pi’s pins can’t be read, so at night the screen only dims – a touch still wakes it.</p>');
+    }
+    function screenSet(a, b) {
+        var S = window.FDSleep && FDSleep.helper(); if (!S) return;
+        var q = a === 'scr-dn' ? 'brightness=' + Math.max(10, S.brightness - 10) : a === 'scr-up' ? 'brightness=' + Math.min(100, S.brightness + 10)
+            : a === 'scr-button' ? 'button=' + (S.button ? 0 : 1) : a === 'scr-pir' ? 'pir=' + (S.pir ? 0 : 1) : '';
+        if (!q) return;
+        b.disabled = true;
+        FDSleep.helperSet(q).then(function () { draw(); }, function () { api().toast('Couldn’t reach this screen’s helper', true); draw(); });
     }
     /** Updates: what's waiting, what's been put off, and buttons to do it now. */
     function updBlock(N, L, latest) {

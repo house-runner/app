@@ -53,7 +53,7 @@
         mydata: ['🗂️', 'My data (Google)', 'Reconfigure, start again, move to another Google account, access code'],
         devices: ['📱', 'Devices and Phones', 'This phone, another person’s phone, another screen'],
         support: ['🩺', 'About & diagnostics', 'Every version number, what’s new, and a report for support'],
-        screen: ['🌙', 'Display Sleep', 'When the screen goes to sleep, and night hours', true],
+        screen: ['🌙', 'Display Sleep', 'When the screen stays on, goes dark, and sleeps at night', true],
         licence: ['🎫', 'Licence', 'Your licence key and displays', true],
         updates: ['⟳', 'Software updates', 'The Google script – its version and automatic updates', true],
     };
@@ -683,7 +683,7 @@
         var warn = function (k, plain) { var l = line(k); return /^⚠/.test(l) ? l : plain; };
         var items = [['info', 'ℹ️', 'How System works'],
             ['-', 'Settings'], ['places', '📍', 'Locations & home', warn('places', 'Home and other places')], ['keys', '🔑', 'External data keys', /^⚠/.test(line('keys')) ? '⚠ Keys needed' : 'Free keys for live data'],
-            ['screen', '🌙', 'Display Sleep', 'Dimming and night hours'], ['licence', '🎫', 'Licence', /^⚠/.test(line('licence')) ? '⚠ Needs attention' : 'Your licence key'], ['updates', '⟳', 'Software updates', DATA.autoUpdate ? 'Version ' + (DATA.scriptVersion || '?') : '⚠ Automatic updates off'],
+            ['screen', '🌙', 'Display Sleep', 'Day, dimming and night hours'], ['licence', '🎫', 'Licence', /^⚠/.test(line('licence')) ? '⚠ Needs attention' : 'Your licence key'], ['updates', '⟳', 'Software updates', DATA.autoUpdate ? 'Version ' + (DATA.scriptVersion || '?') : '⚠ Automatic updates off'],
             ['-', 'My data'], ['mydata', '🗂️', 'My data (Google)', 'Your family’s Google Sheet'],
             ['-', 'My devices'], ['devices', '📱', 'Devices and Phones', 'Displays and phones'],
             ['-', 'Support'], ['support', '🩺', 'About & diagnostics', 'Versions and reports']];
@@ -2497,25 +2497,36 @@
         var mins = val('SleepMinutes') || '30', style = /black/i.test(val('SleepStyle')) ? 'Black' : 'Clock', night = val('NightHours');
         var nm = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(night.trim()), pad = function (t) { return t.length === 4 ? '0' + t : t; };
         var from = nm ? pad(nm[1]) : '23:30', to = nm ? pad(nm[2]) : '06:30';
+        var dm = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(val('DimHours').trim());
+        var dFrom = dm ? pad(dm[1]) : '09:00', dTo = dm ? pad(dm[2]) : '17:00';
         var opt = function (v, t, d) { return '<button type="button" class="ss-opt' + (style === v ? ' on' : '') + '" data-ss="' + v + '"><b>' + t + '</b><small>' + d + '</small></button>'; };
         $('body').innerHTML =
-            explain('How display sleep works', '<p>When nobody has touched the screen for a while it goes dark, and at night it sleeps. A touch always wakes it.</p>') +
-            card('Go to sleep after', '<p class="mute small">With nobody touching the screen, it goes dark after this many minutes. 0 = never.</p>' +
+            explain('How display sleep works', '<p>The day has three kinds of time:</p><ul><li><b>Day</b> – the screen stays on.</li>' +
+                '<li><b>Day (dims)</b> – when nobody has touched it for a while it goes dark; a touch wakes it.</li>' +
+                '<li><b>Night</b> – the screen sleeps; a touch wakes it for 2 minutes.</li></ul>' +
+                '<p>On a <b>Raspberry Pi</b> set up with houserunner.app/pi, the backlight goes right down when it’s dark, and at night the screen can switch off completely – woken by a push button or motion sensor. ' +
+                'Each screen’s own brightness, button and sensor are set on that screen: tap the version number at the bottom of its side bar → <b>This screen</b>.</p>') +
+            card('Go dark after', '<p class="mute small">With nobody touching the screen, it goes dark after this many minutes. 0 = never.</p>' +
                 '<div class="ss-row"><input type="number" min="0" max="600" id="ssMin" value="' + esc(mins) + '"><span>minutes</span></div>') +
             card('What the sleeping screen shows', '<div class="ss-opts">' + opt('Clock', '🕒 A small clock', 'Black, with a small, dim clock') + opt('Black', '⬛ Nothing', 'Completely black') + '</div>') +
+            card('When it goes dark in the day', '<p class="mute small">All day, or only between two times – outside them the screen stays on (Day).</p>' +
+                '<label class="tog"><input type="checkbox" id="ssDim"' + (dm ? ' checked' : '') + '><span>Only between these times</span></label>' +
+                '<div class="ss-row" id="ssDimTimes"' + (dm ? '' : ' style="opacity:.45;pointer-events:none"') + '><span>from</span><input type="time" id="ssDFrom" value="' + esc(dFrom) + '"><span>to</span><input type="time" id="ssDTo" value="' + esc(dTo) + '"></div>') +
             card('Night hours', '<p class="mute small">Between these times the screen sleeps – if someone touches it, it goes back to sleep after 2 minutes.</p>' +
                 '<label class="tog"><input type="checkbox" id="ssNight"' + (nm ? ' checked' : '') + '><span>Sleep at night</span></label>' +
                 '<div class="ss-row" id="ssTimes"' + (nm ? '' : ' style="opacity:.45;pointer-events:none"') + '><span>from</span><input type="time" id="ssFrom" value="' + esc(from) + '"><span>to</span><input type="time" id="ssTo" value="' + esc(to) + '"></div>') +
             card('On the Windows PC', '<p class="mute small">Set Windows <b>Settings → System → Power → “Turn off my screen”</b> to <b>Never</b>, so the dashboard’s own sleep screen is in charge and a touch always wakes it. (The start file – the one you download from <b>houserunner.app/windows</b> – offers to do this for you.)</p>') +
             '<div class="sheet-actions"><button class="btn good" id="scSave">Save display sleep</button><button class="btn ghost" id="scUndo">Undo changes</button></div>' +
-            '<input type="hidden" data-set="SleepMinutes" id="ssV1"><input type="hidden" data-set="SleepStyle" id="ssV2" value="' + style + '"><input type="hidden" data-set="NightHours" id="ssV3">';
+            '<input type="hidden" data-set="SleepMinutes" id="ssV1"><input type="hidden" data-set="SleepStyle" id="ssV2" value="' + style + '"><input type="hidden" data-set="NightHours" id="ssV3"><input type="hidden" data-set="DimHours" id="ssV4">';
         var sync = function () {
             $('ssV1').value = String(Math.max(0, parseInt($('ssMin').value, 10) || 0));
             $('ssV3').value = $('ssNight').checked && $('ssFrom').value && $('ssTo').value ? $('ssFrom').value + '-' + $('ssTo').value : '';
+            $('ssV4').value = $('ssDim').checked && $('ssDFrom').value && $('ssDTo').value ? $('ssDFrom').value + '-' + $('ssDTo').value : '';
         };
         document.querySelectorAll('[data-ss]').forEach(function (b) { b.onclick = function () {
             document.querySelectorAll('[data-ss]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('ssV2').value = b.getAttribute('data-ss'); }; });
         $('ssNight').onchange = function () { var t = $('ssTimes'); t.style.opacity = this.checked ? '' : '.45'; t.style.pointerEvents = this.checked ? '' : 'none'; };
+        $('ssDim').onchange = function () { var t = $('ssDimTimes'); t.style.opacity = this.checked ? '' : '.45'; t.style.pointerEvents = this.checked ? '' : 'none'; };
         $('body').addEventListener('input', sync); $('body').addEventListener('change', sync); sync();
         $('scUndo').onclick = function () { render(); };
         wireSaveInstall('scSave');

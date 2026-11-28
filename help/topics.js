@@ -250,7 +250,9 @@ window.FD_HELP = [
     body: `
 <p>This is the <b>sleep screen</b>. One touch anywhere wakes the dashboard – that touch doesn’t press anything underneath. A kitchen timer going off wakes it too.</p>
 <h2>Changing it</h2>
-<p>On a computer, <b>houserunner.app → System → Display Sleep</b>: how many minutes before it sleeps (0 = never), a small clock or completely black, and the night hours.</p>
+<p>On a computer, <b>houserunner.app → System → Display Sleep</b>: how many minutes before it goes dark (0 = never), a small clock or completely black, whether it goes dark all day or only between two times (outside them it stays on), and the night hours.</p>
+<h2>On a Raspberry Pi</h2>
+<p>A Pi set up with <b>houserunner.app/pi</b> also turns the screen’s backlight right down when it goes dark, and can switch the screen off completely at night. A touch can’t wake a switched-off screen, so that only happens if a <b>push button</b> (GPIO26, pin 37, to GND) or a <b>motion sensor</b> (output to GPIO17, pin 11) is switched on. Set them, and the screen’s brightness, on the screen itself: tap the version number at the bottom of the side bar → <b>This screen</b>. Set up before this? Run the setup line again.</p>
 <h2>The screen goes completely black and a touch doesn’t wake it</h2>
 <p>That’s Windows switching the display off, not the dashboard. The start file (the one you download from <b>houserunner.app/windows</b>) offers to fix this the first time (“keep the screen switched on?” – Yes). Or on the PC: <b>Settings → System → Power</b> (or <b>Power &amp; battery</b>) → <b>Screen and sleep</b> → set “Turn off my screen” and “Put my device to sleep” to <b>Never</b>. The dashboard’s own sleep screen then takes care of it.</p>`
   },

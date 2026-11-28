@@ -17,7 +17,7 @@
 
 // The family's time zone (Configurator → System → Locations & home). Kept in the script's properties so every run can read it cheaply.
 const TZ = (function () { try { return PropertiesService.getScriptProperties().getProperty('tz') || 'Europe/London'; } catch (e) { return 'Europe/London'; } })();
-const SCRIPT_VERSION = '2026.11.143';      // compared with version.json on GitHub to tell families when to update
+const SCRIPT_VERSION = '2026.11.144';      // compared with version.json on GitHub to tell families when to update
 const APPS_DEFAULT = 'https://houserunner.app/';
 /** The apps address: the old GitHub address (before November 2026) counts as the default, so every family moves to houserunner.app. */
 function appsAddr_() { const a = String(inst_('AppsAddress') || ''); return !a || /russm1981\.github\.io\/family-apps/i.test(a) ? APPS_DEFAULT : a; }
@@ -137,6 +137,7 @@ const INSTALL = [
   { k: 'AddToCalendar', group: 'calendar', label: 'Calendar for new events', def: 'default', help: 'Where + Add saves events: default = your main calendar, or a calendar ID.' },
   { k: 'SleepMinutes', group: 'screen', label: 'Screen sleep after (minutes)', def: '30', help: 'With nobody touching the screen, it goes dark after this many minutes; a touch wakes it. 0 = never.' },
   { k: 'SleepStyle', group: 'screen', label: 'Sleep screen', def: 'Clock', help: 'Clock = black with a small, dim clock. Black = completely black.' },
+  { k: 'DimHours', group: 'screen', label: 'Dimming hours', def: '', help: 'In the day the screen goes dark after the minutes above only between these times (e.g. 09:00-17:00); outside them it stays on. Blank = all day.' },
   { k: 'NightHours', group: 'screen', label: 'Night hours', def: '23:30-06:30', help: 'Between these times the screen sleeps (unless someone touches it), and goes back to sleep after 2 minutes. Blank = no night hours.' },
   { k: 'NasaKey', group: 'keys', uses: 'NASA Daily Picture', label: 'NASA API key', def: 'DEMO_KEY', help: 'For the NASA Daily Picture. DEMO_KEY works a few times a day; a free key from api.nasa.gov always works.' },
   { k: 'TransportApiId', group: 'keys', uses: 'Bus stop', label: 'TransportAPI app ID', help: 'For live bus times (free account at developer.transportapi.com \u2013 the same service the MagicMirror bus module uses).' },
@@ -4524,13 +4525,15 @@ function menuAutoUpdate() {
 // Needs: the "Google Apps Script API" switched on at script.google.com/home/usersettings (once per Google account),
 // and the script.projects / script.deployments permissions listed in appsscript.json (approved with the others).
 const UPDATE_FILES = [['Code', 'SERVER_JS', 'Code.gs'], ['Admin', 'HTML', 'Admin.html'], ['appsscript', 'JSON', 'appsscript.json']];
-/** Sleep screen settings for the screen, tidied: minutes (0 = never), style, night hours as "HH:MM" pair or none. */
+/** Sleep screen settings for the screen, tidied: minutes (0 = never), style, night hours and dimming hours as "HH:MM" pairs or none. */
 function sleepSettings_() {
   const mins = Math.max(0, Math.min(720, Math.round(Number(String(inst_('SleepMinutes') === '' ? 30 : inst_('SleepMinutes')).replace(/[^0-9.]/g, '')) || 0)));
   const style = /black/i.test(String(inst_('SleepStyle') || '')) ? 'black' : 'clock';
   const m = /(\d{1,2})[:.](\d{2})\s*[-–to]+\s*(\d{1,2})[:.](\d{2})/.exec(String(inst_('NightHours') || ''));
   const hm = (h, mm) => ('0' + Math.min(23, +h)).slice(-2) + ':' + ('0' + Math.min(59, +mm)).slice(-2);
-  return { minutes: mins, style: style, nightFrom: m ? hm(m[1], m[2]) : '', nightTo: m ? hm(m[3], m[4]) : '' };
+  const d = /(\d{1,2})[:.](\d{2})\s*[-–to]+\s*(\d{1,2})[:.](\d{2})/.exec(String(inst_('DimHours') || ''));
+  return { minutes: mins, style: style, nightFrom: m ? hm(m[1], m[2]) : '', nightTo: m ? hm(m[3], m[4]) : '',
+    dimFrom: d ? hm(d[1], d[2]) : '', dimTo: d ? hm(d[3], d[4]) : '' };
 }
 /** A person switched automatic updates on or off (so the one-off "switch them on" never overrides a deliberate off). */
 function chosen_(on) { PropertiesService.getScriptProperties().setProperty('autoUpdateChosen', on ? 'on' : 'off'); }

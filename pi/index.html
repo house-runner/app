@@ -62,13 +62,24 @@
  </div>
 
  <div class="box">
+  <h2>Optional: a push button or motion sensor</h2>
+  <p>When nobody’s using it, the dashboard turns the screen’s backlight right down, and a touch wakes it. At night it can switch the screen <b>completely off</b> – but a touch can’t wake it then, so this needs a push button or a motion sensor:</p>
+  <ul>
+   <li><b>Push button</b> – a small press-to-make button between <b>GPIO26 (pin 37)</b> and <b>GND (pin 39)</b>.</li>
+   <li><b>Motion sensor</b> – a PIR such as the AM312: <b>5V (pin 2)</b>, <b>GND (pin 6)</b>, and its output to <b>GPIO17 (pin 11)</b>.</li>
+  </ul>
+  <p>Then on the screen, tap the version number at the bottom of the side bar → <b>This screen</b>, and switch on the button or motion sensor. The screen’s own brightness is set there too.</p>
+  <p class="mute">The pins are the same on a Raspberry Pi 4 and 5. With neither switched on, the screen only dims at night, so a touch still wakes it.</p>
+ </div>
+
+ <div class="box">
   <h2>Setting one up for someone else’s home?</h2>
   <p>Use this line instead. The first time the Pi starts somewhere without known Wi-Fi, it makes its own Wi-Fi network called <b>Pi-HouseRunner</b>: join it from a phone, pick the home’s Wi-Fi and type its password.</p>
   <div class="cmd"><code id="cmd2">curl -sL houserunner.app/pi.sh | bash -s -- --wifi-setup</code><button class="btn ghost" id="copy2">Copy</button></div>
   <details><summary>Something not working?</summary>
    <ul>
     <li><b>“curl: not found” or nothing happens</b> – check the Pi is on the internet (the Wi-Fi symbol at the top right), then try again.</li>
-    <li><b>The screen goes blank</b> – that’s the dashboard’s own night-time sleep (set in System → Display Sleep). Touch the screen or move the mouse.</li>
+    <li><b>The screen goes blank</b> – that’s the dashboard’s own sleep (set in System → Display Sleep). Touch the screen or move the mouse. If you’ve fitted a push button or motion sensor, the screen switches right off at night – press the button or wave.</li>
     <li><b>To stop it starting by itself</b> – press <b>Alt+F4</b> to close it, open Terminal and type <code>sed -i '/family-dashboard/d' ~/.config/labwc/autostart; rm -f ~/.config/autostart/family-dashboard.desktop</code></li>
     <li>More help: <a href="../help/#pi">Help → Raspberry Pi</a>.</li>
    </ul>

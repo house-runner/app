@@ -1,10 +1,13 @@
 {
-  "app": "2026.11.386",
-  "script": "2026.11.143",
-  "date": "2026-11-17",
+  "app": "2026.11.387",
+  "script": "2026.11.144",
+  "date": "2026-11-28",
   "notes": [
-    "Homework timer: one left running for more than 4 hours is treated as forgotten – it shows as stopped and counts 4 hours at most; pressing Start begins a fresh one",
-    "Homework timer: with a time target, the running timer on the Stop button counts down what's left (e.g. 12:30 to go), then shows ✅ target done"
+    "Display Sleep has three kinds of time: Day (stays on), Day (dims) – goes dark after the set minutes, now optionally only between two times – and Night",
+    "Raspberry Pi: a new screen helper turns the backlight right down when the screen goes dark (a touch still wakes it), and at night can switch the screen off completely",
+    "Raspberry Pi: optional push button (GPIO26, pin 37) and motion sensor (GPIO17, pin 11) wake the screen; switch them on, and set the screen's own brightness, in Status → This screen",
+    "Raspberry Pi: run the setup line again (curl -sL houserunner.app/pi.sh | bash) to add the screen helper",
+    "Google script 2026.11.144: the new Dimming hours setting"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
