@@ -65,7 +65,7 @@
   <h2>Optional: a push button or motion sensor</h2>
   <p>When nobody’s using it, the dashboard turns the screen’s backlight right down, and a touch wakes it. At night it can switch the screen <b>completely off</b> – but a touch can’t wake it then, so this needs a push button or a motion sensor:</p>
   <ul>
-   <li><b>Push button</b> – a small press-to-make button between <b>GPIO26 (pin 37)</b> and <b>GND (pin 39)</b>.</li>
+   <li><b>Push button</b> – a small press-to-make button between <b>GPIO26 (pin 37)</b> and <b>GND (pin 39)</b>. If it has a light ring, wire it from <b>GPIO27 (pin 13)</b> through a <b>100 Ω resistor</b> to the light’s + terminal, and its − terminal to <b>GND (pin 14)</b>: it lights while the screen is asleep, so the button is easy to find in the dark. (Use a button whose light is rated 3 V; a 5 V or 12 V light won’t light properly from the Pi’s pin.)</li>
    <li><b>Motion sensor</b> – a PIR such as the AM312: <b>5V (pin 2)</b>, <b>GND (pin 6)</b>, and its output to <b>GPIO17 (pin 11)</b>.</li>
   </ul>
   <p>Then on the screen, tap the version number at the bottom of the side bar → <b>This screen</b>, and switch on the button or motion sensor. The screen’s own brightness is set there too.</p>

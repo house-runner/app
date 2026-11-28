@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.11.388",
+    "date": "2026-11-28",
+    "notes": [
+      "Raspberry Pi: a push button with a light ring – the ring (on GPIO27, pin 13) lights while the screen is asleep, so it's easy to find in the dark. Run the setup line again (curl -sL houserunner.app/pi.sh | bash) to get it"
+    ]
+  },
+  {
     "version": "2026.11.387",
     "date": "2026-11-28",
     "notes": [

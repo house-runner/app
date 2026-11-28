@@ -12,6 +12,8 @@ houserunner.app/pi.sh.
 
 Wake sources (optional, switched on in Status on the screen):
   push button   between GPIO26 (pin 37) and GND (pin 39)
+                its ring light (if it has one): GPIO27 (pin 13) → 100 Ω resistor → LED +, LED − → GND (pin 14).
+                It lights while the screen is asleep (dimmed or off) so the button is easy to find in the dark.
   motion (PIR)  output to GPIO17 (pin 11), powered from 5V (pin 2) and GND (pin 6) – e.g. an AM312
 
 Endpoints (all GET, JSON):  /status   /mode?m=on|dim|off   /set?brightness=10..100&button=0|1&pir=0|1
@@ -20,9 +22,9 @@ import json, os, re, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1'
+VERSION = '2'
 PORT = 8737
-BUTTON_PIN, PIR_PIN = 26, 17
+BUTTON_PIN, PIR_PIN, RING_PIN = 26, 17, 27
 CONF = os.path.expanduser('~/.config/houserunner/screen.json')
 lock = threading.Lock()
 state = {'mode': 'on', 'sensorAt': 0, 'ddc': None, 'output': None, 'sensors': False}
@@ -95,10 +97,19 @@ def set_mode(m):
         elif m == 'off':
             hdmi(False)
         state['mode'] = m
+        ring()
         return m
 
 
 # ------------------------------------------------------------------ push button and motion sensor
+def ring():
+    """The push button's ring light: on while the screen is asleep (and the button is switched on), off otherwise."""
+    led = getattr(start_sensors, 'ring', None)
+    if led:
+        try: led.value = 1 if (conf.get('button') and state['mode'] != 'on') else 0
+        except Exception: pass
+
+
 def sensor(kind):
     if not conf.get(kind): return
     state['sensorAt'] = int(time.time() * 1000)
@@ -107,7 +118,7 @@ def sensor(kind):
 
 def start_sensors():
     try:
-        from gpiozero import Button, DigitalInputDevice
+        from gpiozero import Button, DigitalInputDevice, LED
     except Exception:
         return
     try:
@@ -117,6 +128,9 @@ def start_sensors():
         p.when_activated = lambda: sensor('pir')
         start_sensors.keep = (b, p)
         state['sensors'] = True
+        try: start_sensors.ring = LED(RING_PIN)
+        except Exception: pass
+        ring()
     except Exception:
         state['sensors'] = False
 
@@ -150,6 +164,7 @@ class H(BaseHTTPRequestHandler):
             save()
             if state['mode'] == 'on' and state['ddc'] and 'brightness' in q: ddc_set(normal())
             if state['mode'] == 'off' and not can_switch_off(): set_mode('dim')
+            ring()
         elif u.path != '/status':
             self.head(404); self.wfile.write(b'{"ok":false}'); return
         self.head()
@@ -157,7 +172,7 @@ class H(BaseHTTPRequestHandler):
             'ok': True, 'app': 'houserunner-screen', 'version': VERSION, 'mode': state['mode'],
             'ddc': bool(state['ddc']), 'brightness': normal(), 'button': bool(conf.get('button')), 'pir': bool(conf.get('pir')),
             'sensors': state['sensors'], 'canOff': bool(can_switch_off()), 'sensorAt': state['sensorAt'],
-            'pins': {'button': BUTTON_PIN, 'pir': PIR_PIN}, 'output': state['output']}).encode())
+            'pins': {'button': BUTTON_PIN, 'pir': PIR_PIN, 'ring': RING_PIN}, 'output': state['output']}).encode())
 
 
 def main():

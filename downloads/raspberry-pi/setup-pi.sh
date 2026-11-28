@@ -64,7 +64,8 @@ DT
 
 echo "== Screen helper: backlight dimming, screen off at night, push button / motion sensor to wake it"
 # The dashboard asks it (over http://127.0.0.1:8737, only this Pi can reach it) to dim the backlight (DDC/CI) and to switch
-# HDMI off at night. Push button: GPIO26 (pin 37) to GND. Motion sensor (PIR, e.g. AM312): 5V, GND, output to GPIO17 (pin 11).
+# HDMI off at night. Push button: GPIO26 (pin 37) to GND; its light ring (3 V type) from GPIO27 (pin 13) via 100 ohms, lit while
+# the screen is asleep. Motion sensor (PIR, e.g. AM312): 5V, GND, output to GPIO17 (pin 11).
 # Both are switched on in the screen's Status (tap the version number at the bottom of the side bar).
 sudo apt-get install -y ddcutil wlr-randr python3-gpiozero || true
 echo i2c-dev | sudo tee /etc/modules-load.d/houserunner-i2c.conf >/dev/null; sudo modprobe i2c-dev 2>/dev/null || true
