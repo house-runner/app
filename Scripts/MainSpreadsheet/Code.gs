@@ -17,7 +17,7 @@
 
 // The family's time zone (Configurator → System → Locations & home). Kept in the script's properties so every run can read it cheaply.
 const TZ = (function () { try { return PropertiesService.getScriptProperties().getProperty('tz') || 'Europe/London'; } catch (e) { return 'Europe/London'; } })();
-const SCRIPT_VERSION = '2026.11.141';      // compared with version.json on GitHub to tell families when to update
+const SCRIPT_VERSION = '2026.11.142';      // compared with version.json on GitHub to tell families when to update
 const APPS_DEFAULT = 'https://houserunner.app/';
 /** The apps address: the old GitHub address (before November 2026) counts as the default, so every family moves to houserunner.app. */
 function appsAddr_() { const a = String(inst_('AppsAddress') || ''); return !a || /russm1981\.github\.io\/family-apps/i.test(a) ? APPS_DEFAULT : a; }
@@ -805,6 +805,7 @@ function dropParcels_() {
 /* ------------------------------------------------------------ web entry */
 
 function doGet(e) {
+  IMEMO = null;      // a fresh read of the settings for each request
   const p = (e && e.parameter) || {};
   rememberUrl_();
   if (p.spotify === 'login') return spotifyLoginPage_(p.key);
@@ -984,6 +985,7 @@ function rememberUrl_() {
 }
 
 function doPost(e) {
+  IMEMO = null;
   const q = (e && e.parameter) || {};
   if (q.owntracks) return ownTracks_(e);
   return json_(() => {
@@ -1497,11 +1499,11 @@ function rowsRead_(key) {
 /** One installation setting (access code, keys, home address…). */
 /** The Installation tab, read once per request (inst_ is asked for many settings in one go – each used to re-read the tab,
  *  which made screens and setup slow). Anything that writes the tab clears it. */
-let IMEMO = null;
+let IMEMO = null, IMEMO_AT = 0;
 function inst_(k) {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB.install);
   if (sh) {
-    if (!IMEMO) IMEMO = rows_('install');
+    if (!IMEMO || Date.now() - IMEMO_AT > 20000) { IMEMO = rows_('install'); IMEMO_AT = Date.now(); }
     const r = IMEMO.find(s => String(s.Setting).trim() === k);
     if (r) return r.Value === undefined ? '' : r.Value;
   } else {

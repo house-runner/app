@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.11.383",
+    "date": "2026-11-17",
+    "notes": [
+      "Screens load from the Google Sheet faster: the Sheet's settings tab is read once per request instead of for every setting – about 3–4 times fewer Sheet reads for each screen update (layout 17→4, a page 42→12)"
+    ]
+  },
+  {
     "version": "2026.11.382",
     "date": "2026-11-17",
     "notes": [
