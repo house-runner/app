@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.11.389",
+    "date": "2026-11-28",
+    "notes": [
+      "Raspberry Pi: push button, its light ring and the motion sensor moved to header pins 1–8 (5V pin 2, light pin 3, button pin 5, GND pin 6, sensor pin 7) so one 2×4 connector fits all of them – rewire if you used the earlier pins, and run the setup line again (curl -sL houserunner.app/pi.sh | bash)"
+    ]
+  },
+  {
     "version": "2026.11.388",
     "date": "2026-11-28",
     "notes": [

@@ -147,7 +147,7 @@
                 '<button class="n-btn ghost" data-h="scr-dn">− Dimmer</button><button class="n-btn ghost" data-h="scr-up">+ Brighter</button></div>'
                 : '<p class="hl-upd-ok">This screen doesn’t let the Pi change its brightness, so it shows black when asleep.</p>') +
             '<p class="hl-note">Wakes it at night (Night switches the screen right off – a touch can’t wake it then):</p>' +
-            (S.sensors ? '<div class="hl-btns">' + tog('button', S.button, 'Push button', 'GPIO26, pin 37 · light GPIO27, pin 13') + tog('pir', S.pir, 'Motion sensor', 'GPIO17, pin 11') + '</div>' +
+            (S.sensors ? '<div class="hl-btns">' + tog('button', S.button, 'Push button', 'pin 5 · light pin 3') + tog('pir', S.pir, 'Motion sensor', 'pin 7') + '</div>' +
                 (S.button || S.pir ? '' : '<p class="hl-note">Neither is on, so at night the screen only dims – a touch still wakes it.</p>')
                 : '<p class="hl-note">The Pi’s pins can’t be read, so at night the screen only dims – a touch still wakes it.</p>');
     }

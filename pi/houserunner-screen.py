@@ -10,11 +10,12 @@ houserunner.app/pi.sh.
   Night        HDMI switched off (the screen goes into standby). Touch doesn't work in standby, so this is only used
                when a push button or a motion sensor is switched on – they wake the screen. Without either, Night dims.
 
-Wake sources (optional, switched on in Status on the screen):
-  push button   between GPIO26 (pin 37) and GND (pin 39)
-                its ring light (if it has one): GPIO27 (pin 13) → 100 Ω resistor → LED +, LED − → GND (pin 14).
-                It lights while the screen is asleep (dimmed or off) so the button is easy to find in the dark.
-  motion (PIR)  output to GPIO17 (pin 11), powered from 5V (pin 2) and GND (pin 6) – e.g. an AM312
+Wake sources (optional, switched on in Status on the screen). All on header pins 1–8, so one 2×4 connector fits:
+  pin 2  5V      motion sensor (PIR, e.g. AM312) +
+  pin 3  GPIO2   push button's ring light + (through 100 Ω) – lit while the screen is asleep
+  pin 5  GPIO3   push button (other side to GND)
+  pin 6  GND     shared: push button, ring light −, motion sensor −
+  pin 7  GPIO4   motion sensor output
 
 Endpoints (all GET, JSON):  /status   /mode?m=on|dim|off   /set?brightness=10..100&button=0|1&pir=0|1
 """
@@ -22,9 +23,9 @@ import json, os, re, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2'
+VERSION = '3'
 PORT = 8737
-BUTTON_PIN, PIR_PIN, RING_PIN = 26, 17, 27
+BUTTON_PIN, PIR_PIN, RING_PIN = 3, 4, 2   # header pins 5, 7, 3 – next to 5V (pin 2) and GND (pin 6)
 CONF = os.path.expanduser('~/.config/houserunner/screen.json')
 lock = threading.Lock()
 state = {'mode': 'on', 'sensorAt': 0, 'ddc': None, 'output': None, 'sensors': False}

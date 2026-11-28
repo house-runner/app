@@ -1,9 +1,9 @@
 {
-  "app": "2026.11.388",
+  "app": "2026.11.389",
   "script": "2026.11.144",
   "date": "2026-11-28",
   "notes": [
-    "Raspberry Pi: a push button with a light ring – the ring (on GPIO27, pin 13) lights while the screen is asleep, so it's easy to find in the dark. Run the setup line again (curl -sL houserunner.app/pi.sh | bash) to get it"
+    "Raspberry Pi: push button, its light ring and the motion sensor moved to header pins 1–8 (5V pin 2, light pin 3, button pin 5, GND pin 6, sensor pin 7) so one 2×4 connector fits all of them – rewire if you used the earlier pins, and run the setup line again (curl -sL houserunner.app/pi.sh | bash)"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
