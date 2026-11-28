@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="../shared/move.js"></script><script src="../shared/busy.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HouseRunner – Pi screen wake test</title><meta name="theme-color" content="#0c0e12">
+<link rel="icon" href="../shared/brand/icon-192.png"><link rel="apple-touch-icon" href="../shared/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+ .wrap { max-width: 820px; margin: 0 auto; padding: 32px 18px 50px; font-size: 16px; line-height: 1.55; }
+ h1 { font-size: 28px; margin: 0 0 6px; } .lead { color: #cdd5e1; font-size: 17px; }
+ .box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 22px; margin: 18px 0; }
+ .box h2 { font-size: 20px; margin: 0 0 8px; } li { margin: 8px 0; } .mute { color: var(--mute); font-size: 14.5px; }
+ a { color: var(--acc); }
+ .cmd { display: flex; gap: 10px; align-items: stretch; margin: 12px 0 6px; flex-wrap: wrap; }
+ .cmd code { flex: 1 1 280px; display: block; background: #0b0d11; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 18px; font-weight: 700; color: #e8ecf2; user-select: all; overflow-wrap: anywhere; }
+ .cmd .btn { flex: none; font-size: 16px; padding: 0 22px; min-height: 52px; }
+ .note { border-left: 4px solid var(--acc); padding: 8px 14px; background: rgba(63,169,245,.08); border-radius: 0 10px 10px 0; }
+ details { margin-top: 10px; } summary { color: var(--acc); font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="hr-head" data-base="../" data-help="pi"></header><script src="../shared/head.js"></script>
+<div class="wrap">
+ <h1>Pi screen wake test</h1>
+ <p class="lead">Checks whether a Corsair XENEON EDGE can be put to sleep by the Raspberry Pi and still be woken by touching it. Takes about two minutes and changes nothing permanently.</p>
+
+ <div class="box">
+  <h2>Before you start</h2>
+  <ul>
+   <li>A <b>Raspberry Pi 4 or 5</b> running Raspberry Pi OS with desktop.</li>
+   <li>The Edge connected to the Pi by <b>HDMI</b> (picture) and <b>USB-C</b> (touch).</li>
+   <li>Optional: a USB-C power meter in the Edge’s USB-C lead, to read the current in standby.</li>
+  </ul>
+ </div>
+
+ <div class="box">
+  <h2>Run the test</h2>
+  <ol>
+   <li>On the Pi, open <b>Terminal</b> (the black window icon at the top of the screen).</li>
+   <li>Type this line exactly, then press <b>Enter</b>:</li>
+  </ol>
+  <div class="cmd"><code id="cmd">curl -sL houserunner.app/pitest.sh | bash</code><button class="btn" id="copy">Copy</button></div>
+  <p class="mute">Tip: open this page on the Pi (<b>houserunner.app/pitest</b>), press <b>Copy</b>, and paste into Terminal with <b>Ctrl+Shift+V</b>.</p>
+ </div>
+
+ <div class="box">
+  <h2>What happens</h2>
+  <ol>
+   <li><b>Touch with the screen on</b> – tap the Edge when asked, to check touch works at all.</li>
+   <li><b>Touch in standby</b> – the screen turns off. Wait for it to go dark, note what it shows (and the meter reading), then tap it.</li>
+   <li><b>Touch after waking</b> – the screen comes back; tap again to check touch recovered.</li>
+   <li><b>Brightness test (optional)</b> – checks whether the Pi can dim the Edge’s backlight. Answer <b>N</b> to skip.</li>
+  </ol>
+  <p class="note">At the end it prints a short results list and which sleep method to use. If anything goes wrong, the screen is always switched back on.</p>
+  <details><summary>Something not working?</summary>
+   <ul>
+    <li><b>“No Wayland desktop found”</b> – run it in Terminal on the Pi’s own desktop, not over SSH.</li>
+    <li><b>“No touchscreen found”</b> – check the Edge’s USB-C lead goes to the Pi, not only to a power supply.</li>
+    <li><b>The screen stays dark</b> – press <b>Ctrl+C</b> in Terminal (the test switches the screen back on as it stops), or unplug and replug the HDMI lead.</li>
+   </ul>
+  </details>
+ </div>
+</div>
+<script>
+ document.getElementById('copy').onclick = function () {
+  var t = document.getElementById('cmd').textContent, b = this;
+  var done = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy'; }, 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { prompt('Copy this line:', t); }); else prompt('Copy this line:', t);
+ };
+</script>
+</body></html>
