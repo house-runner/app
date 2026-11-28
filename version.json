@@ -1,9 +1,11 @@
 {
-  "app": "2026.11.382",
-  "script": "2026.11.140",
+  "app": "2026.11.383",
+  "script": "2026.11.141",
   "date": "2026-11-17",
   "notes": [
-    "Pi setup line (curl -sL houserunner.app/pi.sh | bash) now restarts the Pi by itself at the end, and is safe to run again on a Pi that's already set up – it adds anything new, like the emoji font"
+    "Screens: ⏻ Exit button (tap the version number at the bottom of the side bar → Status), and on the 'connect this screen' page – for screens with no keyboard or mouse. On a Raspberry Pi set up with the latest setup line it closes back to the desktop; a HouseRunner icon on the desktop starts it again",
+    "Screens: Reload button in Status",
+    "Raspberry Pi: the emoji fix from 2026.11.379 now really is included (it had been left out of the screen)"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",

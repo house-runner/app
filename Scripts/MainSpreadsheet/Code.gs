@@ -17,7 +17,7 @@
 
 // The family's time zone (Configurator → System → Locations & home). Kept in the script's properties so every run can read it cheaply.
 const TZ = (function () { try { return PropertiesService.getScriptProperties().getProperty('tz') || 'Europe/London'; } catch (e) { return 'Europe/London'; } })();
-const SCRIPT_VERSION = '2026.11.140';      // compared with version.json on GitHub to tell families when to update
+const SCRIPT_VERSION = '2026.11.141';      // compared with version.json on GitHub to tell families when to update
 const APPS_DEFAULT = 'https://houserunner.app/';
 /** The apps address: the old GitHub address (before November 2026) counts as the default, so every family moves to houserunner.app. */
 function appsAddr_() { const a = String(inst_('AppsAddress') || ''); return !a || /russm1981\.github\.io\/family-apps/i.test(a) ? APPS_DEFAULT : a; }
@@ -540,7 +540,7 @@ function migrate_() {
   if (oldSh) oldSh.getDataRange().getValues().slice(1).forEach(r => { if (r[0]) old[String(r[0]).trim()] = r[1]; });
   const has = v => v !== undefined && v !== null && String(v).trim() !== '';
 
-  const inst = sheet_('install');
+  const inst = sheet_('install'); IMEMO = null;
   const have = rows_('install').map(r => String(r.Setting));
   INSTALL.forEach(f => {
     if (have.indexOf(f.k) >= 0) return;
@@ -548,6 +548,7 @@ function migrate_() {
     if (f.k === 'AccessCode') PropertiesService.getScriptProperties().setProperty('installedAt', String(Date.now()));
     inst.appendRow([f.k, v, f.hidden ? 'Only change this here. The screen and phone apps need the new code.' : f.help]);
   });
+  IMEMO = null;
 
   const props = PropertiesService.getScriptProperties();
   const fresh = sheet_('widgets').getLastRow() < 2;
@@ -1494,10 +1495,14 @@ function rowsRead_(key) {
 }
 
 /** One installation setting (access code, keys, home address…). */
+/** The Installation tab, read once per request (inst_ is asked for many settings in one go – each used to re-read the tab,
+ *  which made screens and setup slow). Anything that writes the tab clears it. */
+let IMEMO = null;
 function inst_(k) {
   const sh = SpreadsheetApp.getActive().getSheetByName(TAB.install);
   if (sh) {
-    const r = rows_('install').find(s => String(s.Setting).trim() === k);
+    if (!IMEMO) IMEMO = rows_('install');
+    const r = IMEMO.find(s => String(s.Setting).trim() === k);
     if (r) return r.Value === undefined ? '' : r.Value;
   } else {
     // Not migrated yet: read the old Settings tab.
@@ -1508,6 +1513,7 @@ function inst_(k) {
   return f && f.def ? f.def : '';
 }
 function setInst_(k, v) {
+  IMEMO = null;
   const sh = sheet_('install');
   const keys = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(r => String(r[0]).trim());
   const i = keys.indexOf(k);

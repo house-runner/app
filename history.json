@@ -1,5 +1,14 @@
 [
   {
+    "version": "2026.11.382",
+    "date": "2026-11-17",
+    "notes": [
+      "Screens: ⏻ Exit button (tap the version number at the bottom of the side bar → Status), and on the 'connect this screen' page – for screens with no keyboard or mouse. On a Raspberry Pi set up with the latest setup line it closes back to the desktop; a HouseRunner icon on the desktop starts it again",
+      "Screens: Reload button in Status",
+      "Raspberry Pi: the emoji fix from 2026.11.379 now really is included (it had been left out of the screen)"
+    ]
+  },
+  {
     "version": "2026.11.380",
     "date": "2026-11-17",
     "notes": [
