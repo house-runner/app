@@ -60,12 +60,26 @@
    </ul>
   </details>
  </div>
+
+ <div class="box">
+  <h2>Test 2 – dim sleep</h2>
+  <p>Shows a still picture of the dashboard full screen, turns the Edge’s backlight right down, and checks a touch wakes it. It tries two levels: <b>brightness 0</b>, then <b>brightness 0 + contrast 0</b> (the darkest the Edge will go). Your normal brightness is always put back.</p>
+  <div class="cmd"><code id="cmd2">curl -sL houserunner.app/pitest-dim.sh | bash</code><button class="btn" id="copy2">Copy</button></div>
+  <ol>
+   <li>When asked, press Enter, then bring the <b>dashboard</b> to the front within 8 seconds (Alt+Tab or tap it) – a picture is taken.</li>
+   <li>For each level: look at the screen for a few seconds (and the meter, if you have one), then <b>touch the screen</b> to wake it.</li>
+   <li>Say how dark it looked: 1 = still easy to read, 2 = faint, 3 = almost black.</li>
+  </ol>
+  <p class="mute">Run Test 1 first – Test 2 needs the brightness (DDC/CI) check from Test 1 to have passed.</p>
+ </div>
 </div>
 <script>
- document.getElementById('copy').onclick = function () {
-  var t = document.getElementById('cmd').textContent, b = this;
-  var done = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy'; }, 1800); };
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { prompt('Copy this line:', t); }); else prompt('Copy this line:', t);
- };
+ [['copy', 'cmd'], ['copy2', 'cmd2']].forEach(function (p) {
+  document.getElementById(p[0]).onclick = function () {
+   var t = document.getElementById(p[1]).textContent, b = this;
+   var done = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy'; }, 1800); };
+   if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { prompt('Copy this line:', t); }); else prompt('Copy this line:', t);
+  };
+ });
 </script>
 </body></html>
