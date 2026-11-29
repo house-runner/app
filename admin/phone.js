@@ -218,7 +218,7 @@
             h('On the dashboard', '<small>' + m.length + ' of ' + max + '</small>') +
             // Sticky notes, as on the dashboard – two to a row
             (m.length ? '<div class="stickies fa-stickies">' + m.map(function (x, i) {
-                return '<div class="sticky" style="--nc:' + COLOURS[i % COLOURS.length] + ';--rot:' + ((i % 3) - 1) * 1.2 + 'deg"><span>' + esc(x.text) + '</span><small>' + (x.from ? '— ' + esc(x.from) + ', ' : '') + esc(x.added) + '</small>' +
+                return '<div class="sticky' + (x.old ? ' old' : '') + '" style="--nc:' + COLOURS[i % COLOURS.length] + ';--rot:' + ((i % 3) - 1) * 1.2 + 'deg"><span>' + esc(x.text) + '</span><small>' + (x.from ? '— ' + esc(x.from) + ', ' : '') + esc(x.added) + '</small>' + (x.old ? '<small class="old-tag">Not on screens – over ' + (x.keepDays || 7) + ' days old</small>' : '') +
                     '<button class="x" data-mrm="' + esc(x.id) + '" aria-label="Take it off">✕</button></div>';
             }).join('') + '</div>' : empty('No notes on the dashboard'));
         if ($('mmAdd')) $('mmAdd').onclick = function () {

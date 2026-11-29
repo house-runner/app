@@ -1750,7 +1750,8 @@
     function memoItems() {
         var m = DATA.memos || [];
         return m.length ? '<div class="stickies">' + m.map(function (x, i) {
-            return '<div class="sticky" style="--nc:' + NOTE_COLOURS[i % NOTE_COLOURS.length] + ';--rot:' + ((i % 3) - 1) * 1.2 + 'deg"><span>' + esc(x.text) + '</span><small>' + (x.from ? '— ' + esc(x.from) + ', ' : '') + esc(x.added) + '</small>' +
+            return '<div class="sticky' + (x.old ? ' old' : '') + '" style="--nc:' + NOTE_COLOURS[i % NOTE_COLOURS.length] + ';--rot:' + ((i % 3) - 1) * 1.2 + 'deg"><span>' + esc(x.text) + '</span><small>' + (x.from ? '— ' + esc(x.from) + ', ' : '') + esc(x.added) + '</small>' +
+                (x.old ? '<small class="old-tag">Not on screens – over ' + (x.keepDays || 7) + ' days old</small>' : '') +
                 '<button class="x" data-mrm="' + esc(x.id) + '" aria-label="Remove">✕</button></div>';
         }).join('') + '</div>' : card('', '<div class="mute small">No notes on the screen</div>');
     }

@@ -17,7 +17,7 @@
 
 // The family's time zone (Configurator → System → Locations & home). Kept in the script's properties so every run can read it cheaply.
 const TZ = (function () { try { return PropertiesService.getScriptProperties().getProperty('tz') || 'Europe/London'; } catch (e) { return 'Europe/London'; } })();
-const SCRIPT_VERSION = '2026.11.144';      // compared with version.json on GitHub to tell families when to update
+const SCRIPT_VERSION = '2026.11.145';      // compared with version.json on GitHub to tell families when to update
 const APPS_DEFAULT = 'https://houserunner.app/';
 /** The apps address: the old GitHub address (before November 2026) counts as the default, so every family moves to houserunner.app. */
 function appsAddr_() { const a = String(inst_('AppsAddress') || ''); return !a || /russm1981\.github\.io\/family-apps/i.test(a) ? APPS_DEFAULT : a; }
@@ -4103,11 +4103,13 @@ function todo_(s) {
 /* ------------------------------------------------------ memos */
 
 function memos_(s) {
-  const keep = (Number(s.KeepDays) || 7) * 86400000, now = Date.now();
-  return { items: rows_('memos').filter(m => m.Text).map(m => {
+  const days = Number(s.KeepDays) || 7, keep = days * 86400000, now = Date.now();
+  const all = rows_('memos').filter(m => m.Text).map(m => {
     const d = m.Added instanceof Date ? m.Added : new Date(m.Added);
     return { id: String(m.ID), text: String(m.Text), from: String(m.From || ''), at: isNaN(d) ? '' : d.toISOString() };
-  }).filter(m => !m.at || now - Date.parse(m.at) < keep).reverse().sort((a, b) => (b.at || '') < (a.at || '') ? -1 : (b.at || '') > (a.at || '') ? 1 : 0) };      // newest first (a note put back with Undo goes back to its place)
+  });
+  const shown = all.filter(m => !m.at || now - Date.parse(m.at) < keep);
+  return { keepDays: days, older: all.length - shown.length, items: shown.reverse().sort((a, b) => (b.at || '') < (a.at || '') ? -1 : (b.at || '') > (a.at || '') ? 1 : 0) };      // newest first (a note put back with Undo goes back to its place)
 }
 function memo_(b) {
   try { PropertiesService.getScriptProperties().setProperty('dataVer', String(Date.now())); } catch (e) { /* fine */ }      // every screen then reads the notes afresh
@@ -4128,7 +4130,14 @@ function memo_(b) {
   try { PropertiesService.getScriptProperties().setProperty('dataVer', String(Date.now())); } catch (e) { /* fine */ }      // and again once written, so nothing cached in between survives
   return { ok: true, id: w ? w.id : '', data: memos_(w ? w.settings : { KeepDays: 7 }), memos: memoRowsAdmin_() };      // memos: the admin apps' list, saved – shown straight away
 }
-function memoRowsAdmin_() { return rows_('memos').map(m => ({ id: String(m.ID), text: String(m.Text), from: String(m.From || ''), added: m.Added instanceof Date ? fmt_(m.Added, 'd MMM HH:mm') : String(m.Added) })); }
+function memoRowsAdmin_() {
+  const mw = layout_().widgets.find(x => x.type === 'memo'), days = Number(mw && mw.settings.KeepDays) || 7;
+  return rows_('memos').map(m => {
+    const d = m.Added instanceof Date ? m.Added : new Date(m.Added);
+    return { id: String(m.ID), text: String(m.Text), from: String(m.From || ''), added: m.Added instanceof Date ? fmt_(m.Added, 'd MMM HH:mm') : String(m.Added),
+      old: !isNaN(d) && Date.now() - d.getTime() >= days * 86400000, keepDays: days };      // old: past the screens' "show for" days – not on screens any more
+  });
+}
 
 /* ------------------------------------------------------ quotes, NASA, Duolingo */
 

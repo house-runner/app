@@ -39,6 +39,14 @@
     ]
   },
   {
+    "version": "2026.11.386",
+    "date": "2026-11-17",
+    "notes": [
+      "Screens: drag a list with your finger to scroll it, also on touchscreens that reach the browser as a mouse (Raspberry Pi); a short press is still a tap",
+      "Pi setup line now also switches on touch events in the browser"
+    ]
+  },
+  {
     "version": "2026.11.385",
     "date": "2026-11-17",
     "notes": [

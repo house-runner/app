@@ -287,7 +287,7 @@
                 var i = pg * per + k;
                 return '<button class="mm-note" data-m="open" data-id="' + esc(m.id) + '" style="--nc:' + NOTE_COLOURS[i % NOTE_COLOURS.length] + ';--rot:' + ((i % 3) - 1) * 1.2 + 'deg">' +
                     '<span class="mm-tx">' + esc(m.text) + '</span><small>' + (m.from ? '— ' + esc(m.from) + ', ' : '') + esc(ago(m.at)) + '</small></button>';
-            }).join('') : '<div class="empty">No notes. Add one from the Family Admin app' + (s.AddOnScreen ? ' or tap + Note' : '') + '.</div>';
+            }).join('') : '<div class="empty">' + (data.older ? 'No new notes – ' + data.older + ' older note' + (data.older > 1 ? 's are' : ' is') + ' hidden (notes show for ' + (data.keepDays || 7) + ' days). Add one from the Family Admin app' : 'No notes. Add one from the Family Admin app') + (s.AddOnScreen ? ' or tap + Note' : '') + '.</div>';
             setPager(pages > 1 ? 'Page ' + (pg + 1) + ' of ' + pages : '');
             clearInterval(turner);
             if (pages > 1) turner = setInterval(function () { pg = (pg + 1) % pages; render(); }, 8000);

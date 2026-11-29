@@ -379,3 +379,7 @@ body.desk .tk-row.hwt-row { grid-template-columns: minmax(0, 1fr) 90px 70px 230p
 body.desk .hwt-row .hwt-name { flex: none; }
 body.desk .tk-head { display: grid; margin-bottom: 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); }
 body.desk .tk-head small { text-transform: none; letter-spacing: 0; }
+
+/* Notes older than the screens' 'show for' days */
+.sticky.old { opacity: .6; }
+.sticky .old-tag { display: block; margin-top: 4px; font-weight: 700; color: #7c2d12; }

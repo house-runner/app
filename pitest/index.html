@@ -21,7 +21,17 @@
 <body>
 <header class="hr-head" data-base="../" data-help="pi"></header><script src="../shared/head.js"></script>
 <div class="wrap">
- <h1>Pi screen wake test</h1>
+ <h1>Raspberry Pi tests</h1>
+
+ <div class="box" style="border:3px solid #facc15">
+  <h2>⚡ Power test – for a USB current meter</h2>
+  <p>Five screens, 6 seconds each (or touch to move on): <b>white full brightness</b>, <b>white dim</b>, <b>black full brightness</b>, <b>black dim</b>, then <b>white full brightness with the Pi working flat out</b>. Read your meter on each.</p>
+  <p><a class="btn" href="power/" style="display:inline-block;padding:12px 22px;font-size:17px;text-decoration:none">▶ Start the power test</a> <span class="mute">– on the Pi, in its browser. Dim the screen by hand for screens 2 and 4.</span></p>
+  <p class="mute">Or, in the Pi’s Terminal – this one also sets the brightness itself (where the screen allows) and checks for under-voltage at the end:</p>
+  <div class="cmd"><code>curl -sL houserunner.app/pitest-power.sh | bash</code></div>
+ </div>
+
+ <h2 style="margin-top:28px">Screen wake test</h2>
  <p class="lead">Checks whether a Corsair XENEON EDGE can be put to sleep by the Raspberry Pi and still be woken by touching it. Takes about two minutes and changes nothing permanently.</p>
 
  <div class="box">
