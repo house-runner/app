@@ -1,11 +1,9 @@
 {
-  "app": "2026.11.394",
+  "app": "2026.11.395",
   "script": "2026.11.146",
   "date": "2026-12-07",
   "notes": [
-    "Notes stay on screens until someone removes them (no more dropping off after 7 days). Each note on the screen has an × to delete it – it asks first, and Undo puts it back",
-    "Setup: on the 'Connect your screen' step, choose when the screen sleeps (e.g. 23:30 to 06:30) – it stays on the rest of the day; a touch wakes it",
-    "Google script 2026.11.146 (notes no longer expire)"
+    "Raspberry Pi screens: the on-screen keyboard now comes up when you tap a text box (e.g. + Note) – a Pi's touchscreen often looks like a mouse to the browser, so it used to stay hidden"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",

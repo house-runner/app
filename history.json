@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.11.395",
+    "date": "2026-12-07",
+    "notes": [
+      "Raspberry Pi screens: the on-screen keyboard now comes up when you tap a text box (e.g. + Note) – a Pi's touchscreen often looks like a mouse to the browser, so it used to stay hidden"
+    ]
+  },
+  {
     "version": "2026.11.394",
     "date": "2026-12-07",
     "notes": [

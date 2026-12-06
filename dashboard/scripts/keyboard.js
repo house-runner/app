@@ -25,7 +25,10 @@
     var LABEL = { '{shift}': '⇧', '{bksp}': '⌫', '{sym}': '?123', '{abc}': 'ABC', '{space}': 'space', '{enter}': '↵', '{done}': 'Done ⌄' };
     var kb = null, target = null, layout = 'abc', shift = 1, lastPointer = '', caps = false;
 
-    function always() { try { return localStorage.getItem(ALWAYS_KEY) === '1'; } catch (e) { return false; } }
+    /* A Raspberry Pi's touchscreen often reaches the browser as a mouse, so "was it a touch?" can't be told there:
+     * on a Pi (or any Linux screen) the keyboard shows for every tap unless someone has switched that off. */
+    function piScreen() { return window.name === 'hrkiosk' || (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)); }
+    function always() { try { var v = localStorage.getItem(ALWAYS_KEY); return v === '1' || (v !== '0' && piScreen()); } catch (e) { return piScreen(); } }
     function isText(el) {
         if (!el || el.readOnly || el.disabled) return false;
         if (el.tagName === 'TEXTAREA') return true;
