@@ -6,6 +6,7 @@
 #     curl -sL houserunner.app/pi.sh | bash
 # Safe to run again on a Pi that's already set up – it brings it up to date (e.g. adds the emoji font) and restarts it.
 # Add  --no-restart  to skip the restart at the end.
+# On a Raspberry Pi 5 it also lets the USB ports give their full 1.6A (e.g. to power a screen). Add  --no-usb-max  to leave that off.
 # Add  --wifi-setup  (curl -sL houserunner.app/pi.sh | bash -s -- --wifi-setup) to also install a "join my Wi-Fi from your phone" hotspot for the
 # first start – for cards prepared for someone else's home.
 #
@@ -15,8 +16,8 @@
 # so a card made today still works, and is up to date, a year from now.
 set -e
 URL="https://houserunner.app/dashboard/"
-WIFI_SETUP=0; RESTART=1
-for a in "$@"; do [ "$a" = "--wifi-setup" ] && WIFI_SETUP=1; [ "$a" = "--no-restart" ] && RESTART=0; done
+WIFI_SETUP=0; RESTART=1; USBMAX=1
+for a in "$@"; do [ "$a" = "--wifi-setup" ] && WIFI_SETUP=1; [ "$a" = "--no-restart" ] && RESTART=0; [ "$a" = "--no-usb-max" ] && USBMAX=0; done
 
 echo "== HouseRunner: setting up this Pi as a dashboard screen (this takes a few minutes)"
 sudo apt-get update
@@ -98,6 +99,17 @@ Icon=chromium
 Categories=Utility;
 DT
 cp "$HOME/.local/share/applications/houserunner.desktop" "$HOME/Desktop/houserunner.desktop"; chmod +x "$HOME/Desktop/houserunner.desktop"
+
+if [ "$USBMAX" = "1" ] && tr -d '\0' < /proc/device-tree/model 2>/dev/null | grep -q "Raspberry Pi 5"; then
+  echo "== Raspberry Pi 5: full USB power (1.6A across the USB ports – enough to power a screen like the Xeneon Edge)"
+  CFG=/boot/firmware/config.txt; [ -f "$CFG" ] || CFG=/boot/config.txt
+  if grep -q '^usb_max_current_enable=1' "$CFG"; then echo "   (already on)"
+  else
+    sudo sed -i '/^usb_max_current_enable=/d' "$CFG"
+    printf '\n[all]\n# HouseRunner: let the USB ports give their full 1.6A (needs a 5V 5A supply, e.g. the official 27W one)\nusb_max_current_enable=1\n' | sudo tee -a "$CFG" >/dev/null
+    echo "   Turned on. Use the official Raspberry Pi 27W (5V 5A) power supply – a weaker one can't deliver this."
+  fi
+fi
 
 echo "== Fresh start every night at 4 am"
 ( sudo crontab -l 2>/dev/null | grep -v family-dashboard-reboot; echo "0 4 * * * /sbin/shutdown -r now # family-dashboard-reboot" ) | sudo crontab -

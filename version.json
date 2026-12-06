@@ -1,9 +1,9 @@
 {
-  "app": "2026.11.392",
+  "app": "2026.11.393",
   "script": "2026.11.145",
-  "date": "2026-11-17",
+  "date": "2026-12-07",
   "notes": [
-    "Pi power test also at houserunner.app/pitest – open it in the Pi's browser and touch to start (dim screens by hand; the Terminal version also sets brightness and checks for under-voltage)"
+    "Raspberry Pi 5: the setup line (curl -sL houserunner.app/pi.sh | bash) now lets the USB ports give their full 1.6A, so the Pi can power a screen like the Xeneon Edge – use the official 27W (5V 5A) power supply. Add --no-usb-max to leave it off"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
