@@ -761,6 +761,30 @@
             '<div id="hrInstall"></div>' +
             '<p class="mute small" style="margin-top:18px">Rather do it by hand (copy the Sheet and publish it yourself)? <a href="#" id="byHandGo">Do it by hand instead</a>.</p>';
     }
+    function sleepTimes() {
+        var m = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(String(instV('NightHours') || '').trim()), p = function (t) { return t.length === 4 ? '0' + t : t; };
+        return m ? [p(m[1]), p(m[2])] : ['23:30', '06:30'];
+    }
+    function sleepCard() {
+        var t = sleepTimes();
+        return '<div class="card" id="sleepCard" style="margin-top:18px"><h3>🌙 When the screen sleeps</h3>' +
+            '<p>The screen stays on all day, and sleeps only between these times – a touch wakes it for 2 minutes.</p>' +
+            '<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><span>from</span><input type="time" id="slFrom" value="' + t[0] + '" style="width:auto">' +
+            '<span>to</span><input type="time" id="slTo" value="' + t[1] + '" style="width:auto"><button class="btn good" id="slSave" type="button">Save sleep times</button></div>' +
+            '<div id="slStatus" class="mute small"></div><p class="mute small">More choices (a clock or plain black, dimming after a few minutes in the day) at houserunner.app → System → Display Sleep.</p></div>';
+    }
+    function sleepWire() {
+        if (!$('slSave')) return;
+        $('slSave').onclick = function () {
+            var f = $('slFrom').value, t = $('slTo').value;
+            if (!f || !t || f === t) { $('slStatus').innerHTML = okLine(false, 'Choose two different times.'); return; }
+            var hrs = f + '-' + t; $('slStatus').textContent = 'Saving…';
+            post({ action: 'saveInstall', values: { NightHours: hrs, DimHours: hrs } }).then(function (d) {
+                if (d && d.install) ADM = d;
+                $('slStatus').innerHTML = okLine(true, 'Saved – the screen sleeps from ' + f + ' to ' + t + ' and stays on the rest of the day.');
+            }, function (e) { $('slStatus').innerHTML = okLine(false, e.message); });
+        };
+    }
     var NEW = [
         { id: 'intro', title: 'Welcome', render: function () {
             return (S.licKey ? '<div class="note ok">🔑 Your licence key <b class="mono">' + esc(S.licKey) + '</b> came with the link from your email. Setup fills it in for you – nothing to type.</div>' : '') +
@@ -847,16 +871,18 @@
         { id: 'family', title: 'Your family', render: OLD.family.render, wire: OLD.family.wire,
            ready: function () { return !connected() || !!S.familyDone || !!S.familySaving || S.mode === 'amend'; }, blocked: 'Save the family first – the green “Save the family” button' },
         OLD.calendar,
+        // 🌙 The screen stays on in the day and sleeps only between two times (a touch wakes it) – Display Sleep's night hours,
+        // with its day dimming limited to the same times. Configurator → System → Display Sleep has the rest.
         { id: 'connect', title: 'Connect your screen and phones', render: function () {
             if (!connected()) return '<h1>Connect your screen and phones</h1>' + needConnect();
             return '<h1>Connect your screen and phones</h1>' + devLive() +
                 (S.pairCode && window.FDPairSend ? '<div class="card big" id="pairCard" style="border-color:var(--acc)"><h3>📺 Connect your new screen</h3>' +
                     '<p>The display showing <b>' + esc(S.pairCode) + '</b> is waiting. Connect it to this family now?</p><button class="btn" id="pairSend">Connect the display</button><div id="pairStatus" class="mute"></div></div>' : '') +
-                '<h2>📺 Your screen</h2>' + bare(OLD.devices.render()) +
+                '<h2>📺 Your screen</h2>' + bare(OLD.devices.render()) + sleepCard() +
                 '<h2 style="margin-top:34px">📱 Your phones</h2>' + bare(OLD.phones.render());
         }, wire: function () {
             OLD.devices.wire(); OLD.phones.wire();
-            watchDevices();
+            watchDevices(); sleepWire();
             if ($('pairSend')) $('pairSend').onclick = function () {
                 FDPairSend.send(S.pairCode, { url: S.url, code: S.code }).then(function () { $('pairStatus').innerHTML = okLine(true, 'Sent – the screen connects within a few seconds.'); S.pairCode = ''; save(); },
                     function (e) { $('pairStatus').innerHTML = okLine(false, e.message); });

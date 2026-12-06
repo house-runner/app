@@ -17,7 +17,7 @@
 
 // The family's time zone (Configurator → System → Locations & home). Kept in the script's properties so every run can read it cheaply.
 const TZ = (function () { try { return PropertiesService.getScriptProperties().getProperty('tz') || 'Europe/London'; } catch (e) { return 'Europe/London'; } })();
-const SCRIPT_VERSION = '2026.11.145';      // compared with version.json on GitHub to tell families when to update
+const SCRIPT_VERSION = '2026.11.146';      // compared with version.json on GitHub to tell families when to update
 const APPS_DEFAULT = 'https://houserunner.app/';
 /** The apps address: the old GitHub address (before November 2026) counts as the default, so every family moves to houserunner.app. */
 function appsAddr_() { const a = String(inst_('AppsAddress') || ''); return !a || /russm1981\.github\.io\/family-apps/i.test(a) ? APPS_DEFAULT : a; }
@@ -364,7 +364,6 @@ Object.assign(WIDGET_TYPES, {
     ] },
   memo: { name: 'Notes', icon: '📌', sizes: ['half', 'full'], about: 'Sticky notes for the family. Add from the phone or the screen; tap one to remove it.',
     settings: [
-      { k: 'KeepDays', label: 'Remove notes after (days)', type: 'number', def: 7, min: 1, max: 90 },
       { k: 'AddOnScreen', label: 'Allow adding on the screen', type: 'bool', def: true },
     ],
     data: (s) => memos_(s), nocache: true },
@@ -4108,7 +4107,7 @@ function memos_(s) {
     const d = m.Added instanceof Date ? m.Added : new Date(m.Added);
     return { id: String(m.ID), text: String(m.Text), from: String(m.From || ''), at: isNaN(d) ? '' : d.toISOString() };
   });
-  const shown = all.filter(m => !m.at || now - Date.parse(m.at) < keep);
+  const shown = all;      // notes stay until someone removes them (the × on the screen, or Family Admin)
   return { keepDays: days, older: all.length - shown.length, items: shown.reverse().sort((a, b) => (b.at || '') < (a.at || '') ? -1 : (b.at || '') > (a.at || '') ? 1 : 0) };      // newest first (a note put back with Undo goes back to its place)
 }
 function memo_(b) {
@@ -4135,7 +4134,7 @@ function memoRowsAdmin_() {
   return rows_('memos').map(m => {
     const d = m.Added instanceof Date ? m.Added : new Date(m.Added);
     return { id: String(m.ID), text: String(m.Text), from: String(m.From || ''), added: m.Added instanceof Date ? fmt_(m.Added, 'd MMM HH:mm') : String(m.Added),
-      old: !isNaN(d) && Date.now() - d.getTime() >= days * 86400000, keepDays: days };      // old: past the screens' "show for" days – not on screens any more
+      old: false, keepDays: days };      // old: past the screens' "show for" days – not on screens any more
   });
 }
 

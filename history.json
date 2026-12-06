@@ -1,5 +1,14 @@
 [
   {
+    "version": "2026.11.394",
+    "date": "2026-12-07",
+    "notes": [
+      "Notes stay on screens until someone removes them (no more dropping off after 7 days). Each note on the screen has an × to delete it – it asks first, and Undo puts it back",
+      "Setup: on the 'Connect your screen' step, choose when the screen sleeps (e.g. 23:30 to 06:30) – it stays on the rest of the day; a touch wakes it",
+      "Google script 2026.11.146 (notes no longer expire)"
+    ]
+  },
+  {
     "version": "2026.11.393",
     "date": "2026-12-07",
     "notes": [

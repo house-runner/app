@@ -286,6 +286,7 @@
             box.innerHTML = items.length ? items.slice(pg * per, pg * per + per).map(function (m, k) {
                 var i = pg * per + k;
                 return '<button class="mm-note" data-m="open" data-id="' + esc(m.id) + '" style="--nc:' + NOTE_COLOURS[i % NOTE_COLOURS.length] + ';--rot:' + ((i % 3) - 1) * 1.2 + 'deg">' +
+                    '<span class="mm-x" data-m="ask" data-id="' + esc(m.id) + '" role="button" aria-label="Delete this note">×</span>' +
                     '<span class="mm-tx">' + esc(m.text) + '</span><small>' + (m.from ? '— ' + esc(m.from) + ', ' : '') + esc(ago(m.at)) + '</small></button>';
             }).join('') : '<div class="empty">' + (data.older ? 'No new notes – ' + data.older + ' older note' + (data.older > 1 ? 's are' : ' is') + ' hidden (notes show for ' + (data.keepDays || 7) + ' days). Add one from the Family Admin app' : 'No notes. Add one from the Family Admin app') + (s.AddOnScreen ? ' or tap + Note' : '') + '.</div>';
             setPager(pages > 1 ? 'Page ' + (pg + 1) + ' of ' + pages : '');
@@ -301,6 +302,11 @@
                 var m = data.items.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (!m) return;
                 pop('Note', '<p class="mm-big">' + esc(m.text) + '</p><p class="foot">' + (m.from ? 'From ' + esc(m.from) + ' · ' : '') + esc(ago(m.at)) + '</p>' +
                     '<button class="ls-btn big danger" data-m="remove" data-id="' + esc(m.id) + '">Remove this note</button>', click);
+            } else if (a === 'ask') {      // × on a note: are you sure?
+                var mq = data.items.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (!mq) return;
+                pop('Delete this note?', '<p class="mm-big">' + esc(mq.text) + '</p>' +
+                    '<div class="ls-add"><button class="ls-btn big danger" data-m="remove" data-id="' + esc(mq.id) + '">Delete</button><button class="ls-btn big ghost" data-m="cancel">Cancel</button></div>', click);
+            } else if (a === 'cancel') { closePop();
             } else if (a === 'remove') {
                 closePop();
                 var id = b.getAttribute('data-id'), gone = data.items.filter(function (x) { return x.id === id; })[0];
