@@ -71,7 +71,27 @@
             state = null;
             store('familyDashboard.cacheFor', cfg.url);
         }
+        piKeep();
         return changed;
+    }
+    /* On a HouseRunner Raspberry Pi, its screen helper (http://127.0.0.1:8737) keeps a copy of this connection on the SD card:
+     * the browser's own copy can be lost if the power goes off before it has written it to disk. Not connected at start-up?
+     * Take the helper's copy (once). */
+    var HELPER = 'http://127.0.0.1:8737';
+    function onPi() { return /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent); }
+    function piKeep() {
+        if (!onPi()) return;
+        if (cfg.url && cfg.code) {
+            if (piKeep.sent === cfg.url + cfg.code) return; piKeep.sent = cfg.url + cfg.code;
+            fetch(HELPER + '/keep?url=' + encodeURIComponent(cfg.url) + '&code=' + encodeURIComponent(cfg.code), { cache: 'no-store' }).catch(function () { /* no helper */ });
+        } else if (!piKeep.asked) {
+            piKeep.asked = true;
+            var tried = false; try { tried = sessionStorage.getItem('hrKeptTried') === '1'; sessionStorage.setItem('hrKeptTried', '1'); } catch (e) { /* fine */ }
+            if (tried) return;
+            fetch(HELPER + '/kept', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (k) {
+                if (k && k.url && k.code && /^https:\/\/[^/]+\//.test(k.url)) { store(CFG_KEY, JSON.stringify({ url: k.url, code: k.code })); location.replace(location.pathname); }
+            }).catch(function () { /* no helper */ });
+        }
     }
 
     /* ------------------------------------------------------------- api */
@@ -132,7 +152,11 @@
             location.replace(location.pathname);
             return true;
         },
-        forget: function () { try { localStorage.removeItem(CFG_KEY); } catch (e) { /* ignore */ } location.replace(location.pathname); },
+        forget: function () {
+            try { localStorage.removeItem(CFG_KEY); } catch (e) { /* ignore */ }
+            var go = function () { location.replace(location.pathname); };
+            if (onPi()) fetch(HELPER + '/forget', { cache: 'no-store' }).then(go, go); else go();      // the Pi's copy too
+        },
         get: function (action, params, timeout) {
             var q = 'action=' + encodeURIComponent(action) + '&code=' + encodeURIComponent(cfg.code) + '&t=' + Date.now();
             Object.keys(params || {}).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(params[k]); });

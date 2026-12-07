@@ -21,12 +21,14 @@ Also, always: a push button on GPIO17 (pin 11, GND on pin 9 next to it) – the 
   A press always wakes the screen. Tick "Button on GPIO17" in Status so Night may switch the screen off.
 
 Endpoints (all GET, JSON):  /status   /mode?m=on|dim|off   /set?brightness=10..100&wake=none|button|pir
+                            /keep?url=..&code=..  /kept   – a copy of the screen's family connection, safe on the SD card
+                            (the browser's own copy can be lost if the power goes before it has written it to disk)
 """
 import json, os, re, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '5'
+VERSION = '6'
 PORT = 8737
 SIGNAL_PIN, RING_PIN, SUPPLY_PIN = 12, 13, 6   # header pins 32, 33, 31 (GND 34) – GPIO12/13 = ReSpeaker Grove socket
 B17_PIN = 17                                     # header pin 11 (GND 9) – the ReSpeaker's own button
@@ -48,8 +50,11 @@ def load():
 
 def save():
     os.makedirs(os.path.dirname(CONF), exist_ok=True)
-    with open(CONF + '.tmp', 'w') as f: json.dump(conf, f)
+    with open(CONF + '.tmp', 'w') as f:
+        json.dump(conf, f); f.flush(); os.fsync(f.fileno())       # on the card now – a power cut can't lose it
     os.replace(CONF + '.tmp', CONF)
+    try: os.chmod(CONF, 0o600)                                      # holds the family's access code: this user only
+    except OSError: pass
 
 
 def run(cmd, timeout=8):
@@ -190,6 +195,13 @@ class H(BaseHTTPRequestHandler):
             if state['mode'] == 'on' and state['ddc'] and 'brightness' in q: ddc_set(normal())
             if state['mode'] == 'off' and not can_switch_off(): set_mode('dim')
             ring()
+        elif u.path == '/keep':                                     # the dashboard's family connection
+            if q.get('url', '').startswith('https://') and q.get('code') and (conf.get('url'), conf.get('code')) != (q['url'], q['code']):
+                conf['url'], conf['code'] = q['url'], q['code']; save()
+        elif u.path == '/forget':
+            conf.pop('url', None); conf.pop('code', None); save()
+        elif u.path == '/kept':
+            self.head(); self.wfile.write(json.dumps({'ok': True, 'url': conf.get('url', ''), 'code': conf.get('code', '')}).encode()); return
         elif u.path != '/status':
             self.head(404); self.wfile.write(b'{"ok":false}'); return
         self.head()

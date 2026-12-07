@@ -1,9 +1,10 @@
 {
-  "app": "2026.11.395",
+  "app": "2026.11.396",
   "script": "2026.11.146",
   "date": "2026-12-07",
   "notes": [
-    "Raspberry Pi screens: the on-screen keyboard now comes up when you tap a text box (e.g. + Note) – a Pi's touchscreen often looks like a mouse to the browser, so it used to stay hidden"
+    "Raspberry Pi: the screen's family connection is now also kept safely on the Pi's SD card, so a power cut or switching off at the wall no longer makes it ask to be connected again. Run the setup line once more (curl -sL houserunner.app/pi.sh | bash) to get it",
+    "Raspberry Pi: the screen can now actually reach the Pi's screen helper – backlight dimming, screen off at night and the push button / motion sensor were being blocked by the screen's security settings"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
