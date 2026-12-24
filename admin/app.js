@@ -607,9 +607,9 @@
             '<div class="card" id="remDispBox"><h2>On the Child’s Rewards widgets</h2>' + (pp ? fields(pageTypeOf('boys').settings.filter(function (f) { return f.k === 'ShowReminders'; }), pp.settings || {}) : '') +
                 '<p class="mute small">To add or change reminders (PE kit, library books…), go to the <a href="#" data-go="reminders">Reminders</a> page. The <b>Reminders</b> widget shows everyone’s together, whatever you choose here.</p>' +
                 '<div class="sheet-actions"><button class="btn good" id="remDispSave">Save reminder display</button></div></div>';
-        else if (cur === 'rules') html = head('Reward rules', 'How many points make a cash-in, what it’s worth, and the penalty buttons on each child’s card.') +
+        else if (cur === 'rules') html = head('Reward rules', 'How many points make a cash-in, what it’s worth, and the penalty and credit buttons on each child’s card.') +
             '<div class="card" id="rulesBox"><h2>The rules</h2>' + (pp ? fields(pageTypeOf('boys').settings.filter(function (f) { return f.k !== 'PenaltyOptions' && f.k !== 'TomorrowFrom' && f.k !== 'ShowReminders'; }), pp.settings || {}) : '') +
-                '<h3 class="sub-h">Penalty buttons</h3><p class="mute small">The buttons on each child’s card for taking points away – up to four.</p><div class="pens-ed" id="pensEd"></div>' +
+                '<h3 class="sub-h">Penalty and credit buttons</h3><p class="mute small">Quick buttons on each child’s card – a <b>penalty</b> takes points away, a <b>credit</b> gives them. Up to four.</p><div class="pens-ed" id="pensEd"></div>' +
                 '<input type="hidden" data-f="PenaltyOptions" id="pensVal" value="' + esc(((pp || {}).settings || {}).PenaltyOptions || '10,20,50') + '">' +
                 '<div class="sheet-actions"><button class="btn good" id="rulesSave">Save the rules</button><button class="btn ghost" id="rulesUndo">Undo changes</button></div></div>';
         else html = head('Manual adjustments', 'Put a child’s points right by hand – it goes on their statement. Below, each child’s card as it shows on the dashboard (you can tick things off and give points there too).') +
@@ -627,15 +627,16 @@
         };
         if ($('newTask')) $('newTask').onclick = function () { taskSheet(null); };
         if (cur === 'todos' || cur === 'timetable') wireListFold(cur);
-        if ($('pensEd')) {      // penalty buttons: add and remove, no commas
+        if ($('pensEd')) {      // points buttons: penalties (−) and credits (+), add and remove, no commas
             var drawPens = function () {
-                var list = $('pensVal').value.split(',').map(function (x) { return Math.abs(parseInt(x, 10)); }).filter(function (n) { return n > 0; });
-                $('pensEd').innerHTML = list.map(function (n, i) { return '<span class="pen-chip">−' + n + '<button data-pdel="' + i + '" title="Remove">✕</button></span>'; }).join('') +
-                    (list.length < 4 ? '<span class="pen-add"><input id="penNew" type="number" min="1" max="500" placeholder="e.g. 30"><button class="btn sm" id="penAdd">+ Add a button</button></span>' : '');
+                var list = String($('pensVal').value).split(',').map(function (x) { x = x.trim(); var n = Math.abs(parseInt(x, 10)); return n ? (/^\+/.test(x) ? n : -n) : 0; }).filter(Boolean);
+                $('pensEd').innerHTML = list.map(function (n, i) { return '<span class="pen-chip' + (n > 0 ? ' credit' : '') + '">' + (n > 0 ? '+' + n : '−' + -n) + '<button data-pdel="' + i + '" title="Remove">✕</button></span>'; }).join('') +
+                    (list.length < 4 ? '<span class="pen-add"><select id="penSign" style="width:auto;margin:0"><option value="-1">− Penalty</option><option value="1">+ Credit</option></select><input id="penNew" type="number" min="1" max="500" placeholder="e.g. 30"><button class="btn sm" id="penAdd">+ Add a button</button></span>' : '');
+                var put = function () { $('pensVal').value = list.map(function (n) { return n > 0 ? '+' + n : String(n); }).join(','); drawPens(); };
                 $('pensEd').onclick = function (e) {
                     var d = e.target.closest('[data-pdel]');
-                    if (d) { list.splice(+d.getAttribute('data-pdel'), 1); $('pensVal').value = list.join(','); drawPens(); }
-                    if (e.target.closest('#penAdd')) { var n = Math.abs(parseInt($('penNew').value, 10)); if (!n) return; list.push(n); list.sort(function (a, b) { return a - b; }); $('pensVal').value = list.join(','); drawPens(); }
+                    if (d) { list.splice(+d.getAttribute('data-pdel'), 1); put(); }
+                    if (e.target.closest('#penAdd')) { var n = Math.abs(parseInt($('penNew').value, 10)); if (!n) return; list.push(n * Number($('penSign').value)); list.sort(function (a, b) { return a - b; }); put(); }
                 };
             };
             drawPens();
@@ -872,7 +873,7 @@
         var c = FD.config(), base = guideUrl();
         return base + '#api=' + encodeURIComponent(c.url) + '&code=' + encodeURIComponent(c.code) + '&go=' + step + (step === 'welcome' ? '' : '&only');
     }
-    function L() { return (DATA && DATA.limits) || { reminder: 12, boyName: 10, task: 22, todo: 22, destination: 16, reason: 30, maxPoints: 999 }; }
+    function L() { return (DATA && DATA.limits) || { reminder: 12, boyName: 10, task: 32, todo: 32, destination: 16, reason: 30, maxPoints: 999 }; }
     function typeOf(t) { return (DATA.types || []).filter(function (x) { return x.type === t; })[0] || { name: t, icon: '', settings: [], sizes: ['full'] }; }
     function pageTypeOf(t) { return (DATA.pageTypes || []).filter(function (x) { return x.type === t; })[0] || { name: t, settings: [] }; }
     function pageOf(id) { return (DATA.pages || []).filter(function (p) { return p.id === id; })[0]; }
@@ -1353,7 +1354,7 @@
                 '<div class="boy-top"><h2>' + esc(b.name) + '</h2></div>' + reminders(b) +
                 '<div class="score"><b>' + b.balance + '</b><span>points</span><span class="to">' + (can ? 'Ready to cash in!' : (target - b.balance) + ' to £' + s.cashIn.value) + '</span></div>' +
                 '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-                '<div class="row-btns">' + s.penalties.map(function (p) { return '<button class="pen" data-pen="' + i + ':' + p + '">−' + p + '</button>'; }).join('') +
+                '<div class="row-btns">' + (s.pointButtons || s.penalties.map(function (p) { return -p; })).map(function (p) { return '<button class="pen' + (p > 0 ? ' credit' : '') + '" data-pen="' + i + ':' + p + '">' + (p > 0 ? '+' + p : '−' + -p) + '</button>'; }).join('') +
                     '<button class="bonus" data-bonus="' + i + '">+ Bonus</button></div>' +
                 '<button class="btn wide cash' + (can ? '' : ' off') + '" data-cash="' + i + '"' + (can ? '' : ' disabled') + '>Cash in ' + target + ' for £' + s.cashIn.value + '</button>' +
                 '<details class="boy-more"' + (DESK || openBoys[b.name] ? ' open' : '') + ' data-boy="' + esc(b.name) + '"><summary>Tasks ' + (b.allTasks || b.tasks).length + ' · this morning ' + b.todos.filter(function (t) { return t.done; }).length + '/' + b.todos.length + ' · statement</summary>' +
@@ -1406,7 +1407,7 @@
     /** The points rules: points for a cash-in, what it's worth, the penalty buttons. */
     function rulesSheet() {
         var pp = pointsPage(); if (!pp) return;
-        sheet('<h2>Reward rules</h2><p class="mute small">How many points make a cash-in, what it’s worth, and the penalty buttons on each child’s card.</p>' + fields(pageTypeOf('boys').settings.filter(function (f) { return f.k !== 'TomorrowFrom'; }), pp.settings || {}) +
+        sheet('<h2>Reward rules</h2><p class="mute small">How many points make a cash-in, what it’s worth, and the penalty and credit buttons on each child’s card.</p>' + fields(pageTypeOf('boys').settings.filter(function (f) { return f.k !== 'TomorrowFrom'; }), pp.settings || {}) +
             '<div class="sheet-actions"><button class="btn ghost" id="rCancel">Cancel</button><button class="btn good" id="rSave">Save the rules</button></div>');
         $('rCancel').onclick = closeSheet;
         $('rSave').onclick = function () { act({ action: 'savePage', page: { id: pp.id, settings: readFields() } }, 'Saved – the screen updates within a minute').then(closeSheet, function () {}); };
@@ -1606,7 +1607,8 @@
         var s = DATA.state, el;
         if ((el = e.target.closest('[data-pen]'))) {
             var pp = el.getAttribute('data-pen').split(':'), b = s.boys[+pp[0]];
-            act({ action: 'penalty', boy: b.name, points: +pp[1], reason: 'Penalty' }, b.name + ' −' + pp[1], true);
+            var pv = +pp[1]; if (pv > 0 && !el.classList.contains('credit')) pv = -pv;
+            act(pv > 0 ? { action: 'credit', boy: b.name, points: pv, reason: 'Credit' } : { action: 'penalty', boy: b.name, points: -pv, reason: 'Penalty' }, b.name + ' ' + (pv > 0 ? '+' + pv : '−' + -pv), true);
         } else if ((el = e.target.closest('[data-task]'))) {
             var tp = el.getAttribute('data-task').split(':'), bb = s.boys[+tp[0]], t = (bb.allTasks || bb.tasks).filter(function (x) { return x.id === tp[1]; })[0];
             el.classList.add('done');

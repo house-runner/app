@@ -295,7 +295,7 @@
             return '<section class="fa-kid" style="--c:' + esc(b.colour) + '">' +
                 '<div class="fa-kid-top"><b>' + esc(b.name) + '</b><span class="fa-pts">' + b.balance + '<small>points</small></span></div>' +
                 '<div class="fa-bar"><i style="width:' + pct + '%"></i></div><p class="fa-to">' + (can ? 'Ready to cash in!' : (target - b.balance) + ' more to £' + s.cashIn.value) + '</p>' + rem +
-                '<div class="fa-kbtns">' + s.penalties.map(function (p) { return '<button class="fa-pen" data-pen="' + i + ':' + p + '">−' + p + '</button>'; }).join('') +
+                '<div class="fa-kbtns">' + (s.pointButtons || s.penalties.map(function (p) { return -p; })).map(function (p) { return '<button class="fa-pen' + (p > 0 ? ' credit' : '') + '" data-pen="' + i + ':' + p + '">' + (p > 0 ? '+' + p : '−' + -p) + '</button>'; }).join('') +
                     '<button class="fa-plus" data-bonus="' + i + '">+ Points</button>' + (can ? '<button class="btn good" data-cash="' + i + '">Cash in £' + s.cashIn.value + '</button>' : '') + '</div>' +
                 '<div class="fa-more open">' +
                     '<h3>Reward Tasks</h3>' + (tasks.length ? tasks.map(function (t) { return '<button class="fa-row task" data-task="' + i + ':' + esc(t.id) + '"><span class="fa-tick"></span><span class="fa-t"><b>' + esc(t.text) + '</b></span><em>+' + t.points + '</em></button>'; }).join('') : empty('No tasks waiting')) +
@@ -308,7 +308,8 @@
             var el;
             if ((el = e.target.closest('[data-pen]'))) {
                 var pp = el.getAttribute('data-pen').split(':'), b = s.boys[+pp[0]];
-                act({ action: 'penalty', boy: b.name, points: +pp[1], reason: 'Penalty' }, b.name + ' −' + pp[1]).then(draw, draw);
+                var pv = +pp[1]; if (pv > 0 && !el.classList.contains('credit')) pv = -pv;
+                act(pv > 0 ? { action: 'credit', boy: b.name, points: pv, reason: 'Credit' } : { action: 'penalty', boy: b.name, points: -pv, reason: 'Penalty' }, b.name + ' ' + (pv > 0 ? '+' + pv : '−' + -pv)).then(draw, draw);
             } else if ((el = e.target.closest('[data-task]'))) {
                 var tp = el.getAttribute('data-task').split(':'), bb = s.boys[+tp[0]], t = (bb.allTasks || bb.tasks).filter(function (x) { return x.id === tp[1]; })[0];
                 el.classList.add('done');
@@ -517,24 +518,24 @@
     function rulesEd(top) {
         var pp = bpage(), st = (pp && pp.settings) || {};
         var fs = bfields().filter(function (f) { return f.k !== 'PenaltyOptions' && f.k !== 'TomorrowFrom' && f.k !== 'ShowReminders'; });
-        var pens = String(st.PenaltyOptions || '10,20,50').split(',').map(function (x) { return Math.abs(parseInt(x, 10)); }).filter(function (n) { return n > 0; });
+        var pens = String(st.PenaltyOptions || '10,20,50').split(',').map(function (x) { x = x.trim(); var n = Math.abs(parseInt(x, 10)); return n ? (/^\+/.test(x) ? n : -n) : 0; }).filter(Boolean);
         var drawPens = function () {
-            $('pensEd').innerHTML = pens.map(function (n, i) { return '<span class="fa-pen-chip">−' + n + '<button type="button" data-pdel="' + i + '" aria-label="Remove">✕</button></span>'; }).join('') +
-                (pens.length < 4 ? '<div class="fa-inline"><input id="penNew" type="number" inputmode="numeric" min="1" max="500" placeholder="e.g. 30"><button type="button" class="btn" id="penAdd">+ Add</button></div>' : '');
+            $('pensEd').innerHTML = pens.map(function (n, i) { return '<span class="fa-pen-chip' + (n > 0 ? ' credit' : '') + '">' + (n > 0 ? '+' + n : '−' + -n) + '<button type="button" data-pdel="' + i + '" aria-label="Remove">✕</button></span>'; }).join('') +
+                (pens.length < 4 ? '<div class="fa-inline"><select id="penSign"><option value="-1">− Penalty</option><option value="1">+ Credit</option></select><input id="penNew" type="number" inputmode="numeric" min="1" max="500" placeholder="e.g. 30"><button type="button" class="btn" id="penAdd">+ Add</button></div>' : '');
         };
-        $('faMain').innerHTML = top + '<p class="fa-lead">How many points make a cash-in, what it’s worth, and the penalty buttons on each child’s card.</p>' +
+        $('faMain').innerHTML = top + '<p class="fa-lead">How many points make a cash-in, what it’s worth, and the penalty and credit buttons on each child’s card.</p>' +
             box((pp ? fs.map(function (f) { return wrapWhen(f, field(f, st[f.k])); }).join('') : ''), 'fa-form') +
-            h('Penalty buttons') + '<p class="fa-lead">The buttons for taking points away – up to four.</p>' + box('<div id="pensEd" class="fa-pens"></div>') +
+            h('Penalty and credit buttons') + '<p class="fa-lead">Quick buttons on each child’s card – a penalty takes points away, a credit gives them. Up to four.</p>' + box('<div id="pensEd" class="fa-pens"></div>') +
             '<hr class="fa-sep"><div class="fa-actions"><button class="btn good" id="edSave">Save the rules</button><button class="btn ghost" id="edUndo">Undo changes</button></div>';
         drawPens(); whenFields();
         $('pensEd').onclick = function (e) {
             var d = e.target.closest('[data-pdel]');
             if (d) { pens.splice(+d.getAttribute('data-pdel'), 1); drawPens(); }
-            if (e.target.closest('#penAdd')) { var n = Math.abs(parseInt($('penNew').value, 10)); if (!n) return; pens.push(n); pens.sort(function (a, b) { return a - b; }); drawPens(); }
+            if (e.target.closest('#penAdd')) { var n = Math.abs(parseInt($('penNew').value, 10)); if (!n) return; pens.push(n * Number($('penSign').value)); pens.sort(function (a, b) { return a - b; }); drawPens(); }
         };
         $('edUndo').onclick = function () { draw(); };
         $('edSave').onclick = function () {
-            var vals = { PenaltyOptions: pens.join(',') };
+            var vals = { PenaltyOptions: pens.map(function (n) { return n > 0 ? '+' + n : String(n); }).join(',') };
             Array.prototype.forEach.call(document.querySelectorAll('#faMain [data-f]'), function (i) { vals[i.getAttribute('data-f')] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
             saving(this, act({ action: 'savePage', page: { id: pp.id, settings: vals } }, 'Saved – the screen updates within a minute').then(function (d) { return load(true).then(function () { return d; }); }));
         };

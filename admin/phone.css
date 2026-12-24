@@ -180,3 +180,8 @@ body.fa .fa-hwts hr { border: 0; border-top: 1px solid var(--line); margin: 12px
 /* Notes older than the screens' 'show for' days */
 .sticky.old { opacity: .6; }
 .sticky .old-tag { display: block; margin-top: 4px; font-weight: 700; color: #7c2d12; }
+
+/* Credit buttons (give points) */
+body.fa .fa-pen.credit { background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.5); color: #86efac; }
+body.fa .fa-pen-chip.credit { border-color: #22c55e; color: #86efac; }
+body.fa .fa-pen-chip.credit button { background: rgba(34,197,94,.2); color: #86efac; }

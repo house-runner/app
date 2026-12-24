@@ -1404,3 +1404,6 @@ html.hr-busy, html.hr-busy * { cursor: progress !important; }
 .mm-note .mm-x:active { background: #dc2626; color: #fff; }
 .ls-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,.35); color: inherit; }
 .ls-add .ls-btn.danger { margin-top: 0; }
+
+/* Credit buttons beside the penalties */
+.pen.credit { border-color: rgba(74, 222, 128, .5); color: var(--good, #4ade80); }

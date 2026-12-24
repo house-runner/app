@@ -72,7 +72,7 @@
         <h2 id="taskFormTitle">Add a task</h2>
         <input type="hidden" id="tID">
         <div class="grid">
-          <div style="grid-column:1/-1"><label>Task</label><input id="tTask" maxlength="22" placeholder="e.g. Tidy your bedroom"></div>
+          <div style="grid-column:1/-1"><label>Task</label><input id="tTask" maxlength="32" placeholder="e.g. Tidy your bedroom"></div>
           <div><label>Points</label><input id="tPoints" type="number" min="1" max="999" placeholder="20"></div>
           <div><label>For</label><select id="tBoy"></select></div>
           <div><label>Repeats</label><select id="tRepeat">
@@ -328,7 +328,7 @@ function deletePage(id) { if (!confirm('Delete this page?')) return; call({ acti
 
 /** Longest text that fits on the screen, from the script (falls back to the same numbers). */
 function maxAttr(list, col) {
-  const L = (DATA && DATA.limits) || { reminder: 12, boyName: 10, todo: 22, destination: 16 };
+  const L = (DATA && DATA.limits) || { reminder: 12, boyName: 10, todo: 32, destination: 16 };
   const m = { todos: { Item: L.todo }, timetable: { Reminder: L.reminder }, boys: { Name: L.boyName } }[list];
   const n = m && m[col];
   return n ? ` maxlength="${n}" placeholder="max ${n} characters"` : '';

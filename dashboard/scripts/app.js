@@ -380,9 +380,10 @@
             var rem = evening ? group('Tomorrow', tmr, 'now', 3)
                 : group('Today', tday, 'now', 2) + group('Tomorrow', tmr, 'next', tday.length >= 2 ? 0 : tday.length === 1 ? 1 : 2);
             if (!rem) rem = '<span class="rem-none">No reminders</span>';
-            var pens = s.penalties.map(function (p) {
+            // Points buttons: −20 takes points away (penalty), +10 gives them (credit)
+            var pens = (s.pointButtons || s.penalties.map(function (p) { return -p; })).map(function (p) {
                 var key = 'pen:' + bi + ':' + p;
-                return '<button class="pen' + (isArmed(key) ? ' armed' : '') + '" data-act="pen" data-boy="' + bi + '" data-p="' + p + '">' + (isArmed(key) ? 'Sure?' : '−' + p) + '</button>';
+                return '<button class="pen' + (p > 0 ? ' credit' : '') + (isArmed(key) ? ' armed' : '') + '" data-act="pen" data-boy="' + bi + '" data-p="' + p + '">' + (isArmed(key) ? 'Sure?' : (p > 0 ? '+' + p : '−' + -p)) + '</button>';
             }).join('');
             var stmt = b.statement.slice(0, 3).map(function (l) {
                 return '<div class="st-row"><span class="st-text">' + esc(l.text) + '</span><span class="st-pts ' + (l.points < 0 ? 'neg' : 'pos') + '">' +
@@ -521,9 +522,10 @@
             label = boy.name + ': +' + task.points + ' for “' + task.text + '”';
         } else if (act === 'pen') {
             var p = Number(btn.getAttribute('data-p'));
+            if (p > 0 && !btn.classList.contains('credit')) p = -p;            // older layout: plain numbers were penalties
             key = 'pen:' + bi + ':' + p;
-            body = { action: 'penalty', boy: boy.name, points: p, reason: 'Penalty' };
-            label = boy.name + ': −' + p + ' points';
+            body = p > 0 ? { action: 'credit', boy: boy.name, points: p, reason: 'Credit' } : { action: 'penalty', boy: boy.name, points: -p, reason: 'Penalty' };
+            label = boy.name + ': ' + (p > 0 ? '+' + p : '−' + -p) + ' points';
         } else if (act === 'cash') {
             key = 'cash:' + bi;
             body = { action: 'cashin', boy: boy.name };

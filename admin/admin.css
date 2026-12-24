@@ -383,3 +383,7 @@ body.desk .tk-head small { text-transform: none; letter-spacing: 0; }
 /* Notes older than the screens' 'show for' days */
 .sticky.old { opacity: .6; }
 .sticky .old-tag { display: block; margin-top: 4px; font-weight: 700; color: #7c2d12; }
+
+/* Credit buttons (give points) beside penalties */
+.pen.credit { border-color: rgba(74,222,128,.5); color: var(--good); }
+.pen-chip.credit { background: rgba(74,222,128,.14); border-color: rgba(74,222,128,.45); }

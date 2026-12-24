@@ -17,7 +17,7 @@
 
 // The family's time zone (Configurator → System → Locations & home). Kept in the script's properties so every run can read it cheaply.
 const TZ = (function () { try { return PropertiesService.getScriptProperties().getProperty('tz') || 'Europe/London'; } catch (e) { return 'Europe/London'; } })();
-const SCRIPT_VERSION = '2026.11.146';      // compared with version.json on GitHub to tell families when to update
+const SCRIPT_VERSION = '2026.11.147';      // compared with version.json on GitHub to tell families when to update
 const APPS_DEFAULT = 'https://houserunner.app/';
 /** The apps address: the old GitHub address (before November 2026) counts as the default, so every family moves to houserunner.app. */
 function appsAddr_() { const a = String(inst_('AppsAddress') || ''); return !a || /russm1981\.github\.io\/family-apps/i.test(a) ? APPS_DEFAULT : a; }
@@ -84,8 +84,8 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const LIMITS = {
   reminder: 12,       // "Swimming kit"
   boyName: 10,
-  task: 22,           // "Empty the dishwasher"
-  todo: 22,
+  task: 32,           // "Tea, Read, Teeth without fuss"
+  todo: 32,
   hwTask: 40,         // "Maths – fractions sheet p.12"
   hwTasks: 30,        // homework tasks per child
   destination: 16,    // e.g. "Grandma's house"
@@ -154,7 +154,7 @@ const PAGE_TYPES = {
   boys: { name: 'Rewards', single: true, settings: [
     { k: 'CashInPoints', label: 'Points needed to cash in', type: 'number', def: 500, min: 1, max: LIMITS.maxCashIn },
     { k: 'CashInValue', label: 'Cash-in value (\u00a3)', type: 'number', def: 5, min: 1, max: 100 },
-    { k: 'PenaltyOptions', label: 'Penalty buttons', type: 'text', def: '10,20,50', max: 20, help: 'Points for each penalty button, separated by commas, e.g. 10,20,50 (up to 4).' },
+    { k: 'PenaltyOptions', label: 'Penalty and credit buttons', type: 'text', def: '10,20,50', max: 24, help: 'Points for each button, separated by commas – a minus takes points away, a plus gives them, e.g. -20,-50,+10 (up to 4).' },
     { k: 'ShowReminders', label: 'Show each child’s reminders on their Child’s Rewards widget', type: 'bool', def: true },
     { k: 'TomorrowFrom', label: 'Switch to tomorrow’s reminders at', type: 'time', def: '17:00', help: 'Until this time the screen shows today’s reminders (with a peek at tomorrow’s); from this time, tomorrow’s – so school things can be got ready the evening before.' },
   ] },
@@ -999,6 +999,13 @@ function doPost(e) {
   });
 }
 
+/** The quick points buttons on each child's card: "-20,-50,+10" – a minus takes points away (a penalty), a plus gives them
+ *  (a credit). A number with no sign is a penalty, as before. */
+function pointButtons_(v) {
+  return String(v == null || v === '' ? '10,20,50' : v).split(',').map(x => x.trim()).filter(Boolean)
+    .map(x => (/^\+/.test(x) ? 1 : -1) * Math.abs(Number(x))).filter(n => n && !isNaN(n));
+}
+
 /** Actions shared by the screen (via doPost), the phone apps and the admin page (via api). */
 function dispatch_(b) {
   if (LICENCE_FREE.indexOf(b.action) < 0) requireLicence_();
@@ -1006,6 +1013,7 @@ function dispatch_(b) {
     case 'complete': return completeTask_(b.boy, b.taskId);
     case 'penalty': return addEntry_(b.boy, 'penalty', '', b.reason || 'Penalty', -Math.abs(Number(b.points)));
     case 'adjust': return addEntry_(b.boy, 'adjust', '', b.reason || 'Adjustment', Number(b.points));
+    case 'credit': return addEntry_(b.boy, 'adjust', '', b.reason || 'Credit', Math.abs(Number(b.points)));
     case 'cashin': return cashIn_(b.boy);
     case 'todo': return setTodo_(b.boy, b.item, !!b.done);
     case 'hwStart': return hwTimer_(b.boy, true);
@@ -1156,7 +1164,8 @@ function getState_() {
     cashIn: { points: threshold, value, currency: currency_() },
     showReminders: ps.ShowReminders !== false && String(ps.ShowReminders).toLowerCase() !== 'false',
     remindersFrom: /^\d{1,2}:\d{2}$/.test(String(ps.TomorrowFrom || '')) ? String(ps.TomorrowFrom) : '17:00',
-    penalties: String(ps.PenaltyOptions || '10,20,50').split(',').map(n => Math.abs(Number(n))).filter(Boolean),
+    penalties: pointButtons_(ps.PenaltyOptions).filter(n => n < 0).map(n => -n),      // older screens: penalties only
+    pointButtons: pointButtons_(ps.PenaltyOptions),                                  // −20 takes points away, +10 gives them
     serverTime: now.toISOString(),
   };
 }
@@ -1910,9 +1919,9 @@ function checkWidget_(type, s) {
     if (!n.length || n.length > 6 || !n.every(x => x > 0 && x <= 180)) throw new Error('Quick buttons: up to 6 numbers of minutes (1 to 180), e.g. 1,3,5,10');
   }
   if (type === 'boys') {
-    const n = String(s.PenaltyOptions || '').split(',').map(x => Number(x.trim()));
-    if (!n.every(x => x > 0 && x <= LIMITS.maxPoints && Math.round(x) === x)) throw new Error('Penalties must be whole numbers up to ' + LIMITS.maxPoints + ', separated by commas, e.g. 10,20,50');
-    if (n.length > LIMITS.maxPenaltyButtons) throw new Error('At most ' + LIMITS.maxPenaltyButtons + ' penalty buttons fit on the screen');
+    const raw = String(s.PenaltyOptions || '').split(',').map(x => x.trim()).filter(Boolean);
+    if (!raw.every(x => /^[+-]?\d+$/.test(x) && Math.abs(Number(x)) > 0 && Math.abs(Number(x)) <= LIMITS.maxPoints)) throw new Error('Points buttons must be whole numbers up to ' + LIMITS.maxPoints + ' – a minus to take points away, a plus to give them, e.g. -20,-50,+10');
+    if (raw.length > LIMITS.maxPenaltyButtons) throw new Error('At most ' + LIMITS.maxPenaltyButtons + ' points buttons fit on the screen');
   }
   if (type === 'calendar') {
     ['Calendars', 'AddTo'].forEach(k => { if (String(s[k] || '').trim() && !calendarsFrom_(s[k]).length) throw new Error('Couldn’t open ' + (k === 'AddTo' ? 'the calendar for new events' : 'any of those calendars') + ' – check the calendar IDs (in Google Calendar: Settings → the calendar → Integrate calendar)'); });
