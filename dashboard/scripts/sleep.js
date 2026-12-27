@@ -64,9 +64,10 @@
         el.id = 'sleep'; el.className = 'sleep';
         el.innerHTML = '<div class="sl-clock"><b class="sl-time"></b><span class="sl-date"></span></div>';
         document.body.appendChild(el);
-        // A touch on the dark screen only wakes it.
-        ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (t) {
-            el.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); if (t === 'pointerdown' || t === 'touchstart' || t === 'mousedown') wake(); }, { capture: true, passive: false });
+        // A touch on the dark screen only wakes it (it doesn't also press what's underneath). Any kind of touch or click wakes it:
+        // inside Corsair iCUE a touch can arrive as a click alone, with no "press" before it.
+        ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'contextmenu', 'wheel'].forEach(function (t) {
+            el.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); wake(); }, { capture: true, passive: false });
         });
     }
     function paintClock() {
@@ -94,11 +95,14 @@
         if (!asleep) return;
         asleep = false; kind = ''; clearInterval(clockT);
         try { localStorage.removeItem(KEEP); } catch (e) { /* ignore */ }
-        el.className = 'sleep';
+        el.className = 'sleep waking';       // see-through for a moment, so the waking touch doesn't press a button underneath
+        setTimeout(function () { if (!asleep) el.className = 'sleep'; }, 450);
         hpMode('on');
     }
-    // Any touch, click or key counts as someone using the screen.
-    ['pointerdown', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, function () { if (!asleep) lastTouch = Date.now(); }, true); });
+    // Any touch, click or key counts as someone using the screen – and wakes it, however it reaches the page.
+    ['pointerdown', 'pointerup', 'mousedown', 'click', 'touchstart', 'keydown', 'wheel'].forEach(function (t) {
+        document.addEventListener(t, function () { if (asleep) wake(); else lastTouch = Date.now(); }, true);
+    });
 
     /** Only the Corsair needs the dashboard's own sleep screen: a tablet sleeps with its side button, a computer with its own settings. */
     function wanted() { var F = window.FDFormat && FDFormat.get(); return !F || F.kind === 'wide'; }

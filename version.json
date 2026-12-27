@@ -1,11 +1,10 @@
 {
-  "app": "2026.11.397",
+  "app": "2026.11.398",
   "script": "2026.11.147",
-  "date": "2026-12-24",
+  "date": "2026-12-27",
   "notes": [
-    "Reward tasks and to-dos can now be up to 32 characters (was 22), e.g. “Tea, Read, Teeth without fuss”",
-    "Reward rules: the quick buttons on each child’s card can now be penalties (−20, red) or credits (+10, green) – choose − Penalty or + Credit when adding a button. Credits show on the statement as “Credit”",
-    "Google script 2026.11.147"
+    "Corsair screen: when Display Sleep has made it dark, any touch now wakes it – inside iCUE a touch can arrive as a plain click, which the sleep screen used to ignore, leaving it black until switched off and on",
+    "The touch that wakes the screen no longer also presses whatever is underneath"
   ],
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",

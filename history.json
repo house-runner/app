@@ -1,5 +1,13 @@
 [
   {
+    "version": "2026.11.398",
+    "date": "2026-12-27",
+    "notes": [
+      "Corsair screen: when Display Sleep has made it dark, any touch now wakes it – inside iCUE a touch can arrive as a plain click, which the sleep screen used to ignore, leaving it black until switched off and on",
+      "The touch that wakes the screen no longer also presses whatever is underneath"
+    ]
+  },
+  {
     "version": "2026.11.397",
     "date": "2026-12-24",
     "notes": [

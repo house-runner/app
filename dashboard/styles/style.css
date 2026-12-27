@@ -1407,3 +1407,7 @@ html.hr-busy, html.hr-busy * { cursor: progress !important; }
 
 /* Credit buttons beside the penalties */
 .pen.credit { border-color: rgba(74, 222, 128, .5); color: var(--good, #4ade80); }
+
+/* Just woken: still catching the waking touch, but already see-through */
+.sleep.waking { display: block; background: transparent; }
+.sleep.waking .sl-clock { display: none; }
