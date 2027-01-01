@@ -1,5 +1,10 @@
 [
   {
+    "version": "2026.11.406",
+    "date": "2027-01-01",
+    "notes": "TV wall planner text sizes: Medium (the default) is now what Large was, and Large is bigger again. Small is unchanged."
+  },
+  {
     "version": "2026.11.405",
     "date": "2027-01-01",
     "notes": "TV wall planner: each event is now a neat coloured oblong sized to its text, like on the dashboard, instead of filling the whole day."

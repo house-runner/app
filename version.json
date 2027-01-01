@@ -1,8 +1,8 @@
 {
-  "app": "2026.11.405",
+  "app": "2026.11.406",
   "script": "2026.11.147",
   "date": "2027-01-01",
-  "notes": "TV wall planner: each event is now a neat coloured oblong sized to its text, like on the dashboard, instead of filling the whole day.",
+  "notes": "TV wall planner text sizes: Medium (the default) is now what Large was, and Large is bigger again. Small is unchanged.",
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
   "loader": "1"

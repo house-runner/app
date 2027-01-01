@@ -332,7 +332,7 @@
         if (TVM) tvFit();
     }
     /* TV text size: Small / Medium / Large, remembered on this TV (or ?text=s|m|l in the link). */
-    var TV_SIZES = { s: 0.3, m: 0.35, l: 0.4 };
+    var TV_SIZES = { s: 0.3, m: 0.4, l: 0.5 };
     function tvSize() {
         var q = (location.search.match(/[?&]text=([sml])/) || [])[1], v = null;
         try { v = localStorage.getItem('familyDashboard.tvText'); } catch (e) { /* ignore */ }

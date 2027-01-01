@@ -1431,12 +1431,12 @@ html.tv .view-year .cal-row { --mw: 2.4rem; gap: 0.08rem; }
 html.tv .view-year .cal-month b { font-size: 0.9rem; }
 html.tv .view-year .cal-cell { padding: 0.06rem; gap: 0.08rem; }
 html.tv .view-year .cal-cell .cd { line-height: 1; flex: none; } html.tv .view-year .cal-cell .cd b { font-size: 0.5rem; } html.tv .view-year .cal-cell .cd i { font-size: 0.38rem; }
-html.tv .view-year .ev { flex: 0 1 auto; min-height: 0; max-height: 100%; font-size: var(--tvf, 0.35rem); line-height: 1.15; padding: 0.1rem 0.12rem; border-radius: 0.15rem; font-weight: 600;
+html.tv .view-year .ev { flex: 0 1 auto; min-height: 0; max-height: 100%; font-size: var(--tvf, 0.4rem); line-height: 1.15; padding: 0.1rem 0.12rem; border-radius: 0.15rem; font-weight: 600;
     white-space: normal; overflow: hidden; text-overflow: clip; display: block; -webkit-line-clamp: none; overflow-wrap: normal; word-break: normal;
     hyphens: none; -webkit-hyphens: none; -webkit-font-smoothing: antialiased; }
 html.tv .view-year .ev.gap { background: none; }
 html.tv .view-year .ev.cont { color: transparent; opacity: 0.85; }
-html.tv .view-year .ev.more { flex: none; font-size: var(--tvf, 0.35rem); }
+html.tv .view-year .ev.more { flex: none; font-size: var(--tvf, 0.4rem); }
 html.tv .tv-size { display: flex; gap: 0.15rem; align-self: center; }
 html.tv .tv-size button { font-size: 0.42rem; font-weight: 600; padding: 0.08rem 0.35rem; border-radius: 0.3rem; background: transparent; border: 1px solid var(--line); color: var(--muted, #9aa3b2); }
 html.tv .tv-size button.on { background: #2563eb; border-color: #2563eb; color: #fff; }
