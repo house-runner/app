@@ -1,8 +1,8 @@
 {
-  "app": "2026.11.404",
+  "app": "2026.11.405",
   "script": "2026.11.147",
   "date": "2027-01-01",
-  "notes": "New HouseRunner app for Fire TV \u2013 the wall planner full screen, with its own tile on the Fire TV (install with the Downloader app: houserunner.app/firetv). On the TV planner, the remote's \u25b2 / \u25bc change the text size.",
+  "notes": "TV wall planner: each event is now a neat coloured oblong sized to its text, like on the dashboard, instead of filling the whole day.",
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
   "loader": "1"
