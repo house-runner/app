@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.houserunner.tv'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.houserunner.tv'
+        minSdk 22            // Fire TV Stick (2nd gen) and later
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            // Signs every build with the same key so a new version installs over the old one.
+            storeFile file('../houserunner-tv.keystore')
+            storePassword 'houserunner-tv'
+            keyAlias 'houserunner-tv'
+            keyPassword 'houserunner-tv'
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}

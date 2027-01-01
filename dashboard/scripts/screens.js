@@ -340,6 +340,14 @@
     }
     function tvSizeWire() {
         var box = $('tvSize'); if (!box || box.wired) return; box.wired = true;
+        document.addEventListener('keydown', function (ev) {             // remote ▲ / ▼ = bigger / smaller writing
+            if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+            var order = ['s', 'm', 'l'], i = order.indexOf(tvSize()) + (ev.key === 'ArrowUp' ? 1 : -1);
+            if (i < 0 || i > 2) return;
+            ev.preventDefault();
+            try { localStorage.setItem('familyDashboard.tvText', order[i]); } catch (e) { /* ignore */ }
+            renderCalendar();
+        });
         box.addEventListener('click', function (ev) {
             var b = ev.target.closest('button[data-s]'); if (!b) return;
             try { localStorage.setItem('familyDashboard.tvText', b.getAttribute('data-s')); } catch (e) { /* ignore */ }
