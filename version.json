@@ -1,10 +1,8 @@
 {
-  "app": "2026.11.399",
+  "app": "2026.11.400",
   "script": "2026.11.147",
   "date": "2027-01-01",
-  "notes": [
-    "New: houserunner.app/tv – the family calendar as a full-year wall planner on a TV, e.g. in a Fire TV Stick’s Silk browser. Connect it once like any screen (scan the code, or type it at houserunner.app → Home → Type a display’s code); it then shows only the year, keeps itself up to date and needs no remote"
-  ],
+  "notes": "TV wall planner is easier to read from the sofa: bigger writing, no buttons, days run straight across, a holiday over several days is one long bar with its name written once, and a short event's name runs on over the empty days next to it.",
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
   "loader": "1"

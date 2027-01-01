@@ -307,17 +307,21 @@
         $('calYear').textContent = calStart.getFullYear();
         $('calRange').textContent = n === 12 ? 'Whole year' : MON[calStart.getMonth()] + ' – ' + MON[last.getMonth()];
         var lim = n === 12 ? 2 : 3, html = '';
+        // On the TV (houserunner.app/tv) it's read from across the room: days start at the left (wider days), an event over
+        // several days is one long bar with its name written once, and a day with one event lets its name run to two lines.
+        var TVM = /[?&]tv=1/.test(location.search), aligned = alignDays && !TVM;
         for (var m = 0; m < n; m++) {
-            var ms = addMonths(calStart, m);
+            var ms = addMonths(calStart, m), prev = [];
             var dim = new Date(ms.getFullYear(), ms.getMonth() + 1, 0).getDate();
             html += '<div class="cal-row"><button class="cal-month" data-month="' + ymd(ms) + '"><b>' + MON[ms.getMonth()] + '</b></button>';
-            var off = alignDays ? FDL.col(ms) : 0, cols = alignDays ? 37 : 31;
+            var off = aligned ? FDL.col(ms) : 0, cols = aligned ? 37 : 31;
+            var slots = TVM ? tvSlots(data, ms, dim, lim) : null;
             for (var col = 0; col < cols; col++) {
                 var d = col - off + 1;
                 if (d < 1 || d > dim) { html += '<div class="cal-cell none"></div>'; continue; }
                 var dt = new Date(ms.getFullYear(), ms.getMonth(), d), ds = ymd(dt);
                 var evs = dayParts(data, ds).evs, hb = barHtml(data, dt), cut = evs.length > lim ? lim - 1 : evs.length;
-                var chips = evs.slice(0, cut).map(function (e) { return '<div class="ev" ' + evStyle(e) + '>' + esc(e.t) + '</div>'; }).join('') + (evs.length > cut ? '<div class="ev more">+' + (evs.length - cut) + '</div>' : '');
+                var chips = TVM ? tvChips(slots[d], lim) : evs.slice(0, cut).map(function (e) { return '<div class="ev" ' + evStyle(e) + '>' + esc(e.t) + '</div>'; }).join('') + (evs.length > cut ? '<div class="ev more">+' + (evs.length - cut) + '</div>' : '');
                 var tip = evs.map(function (e) { return e.t; }).join(', ');
                 html += '<button class="cal-cell' + cellClass(dt, ds, today, hb.cls) + '" data-day="' + ds + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><span class="cd"><b>' + d + '</b><i>' + DOW[dt.getDay()].charAt(0) + '</i></span>' + chips + hb.html + '</button>';
             }
@@ -325,6 +329,47 @@
         }
         $('calRows').innerHTML = html;
         $('calRows').style.gridTemplateRows = 'repeat(' + n + ', minmax(0, 1fr))';
+    }
+    /* TV year: lay out one month's events in fixed lines ("slots") so a multi-day event stays on the same line all the
+       way along and is written once; a name that won't fit in one day runs on over the empty days after it. */
+    function tvKey(e) { return e.id ? String(e.id) : e.t + '|' + e.c; }
+    function tvSlots(data, ms, dim, lim) {
+        var days = [], d, j;
+        for (d = 1; d <= dim; d++) {
+            var evs = dayParts(data, ymd(new Date(ms.getFullYear(), ms.getMonth(), d))).evs, prev = days[d - 1] || [], row = [], rest = [];
+            evs.forEach(function (e) {                       // carried-on events keep yesterday's line
+                var k = tvKey(e), at = -1;
+                for (j = 0; j < prev.length; j++) if (prev[j] && prev[j].k === k) at = j;
+                if (at >= 0) row[at] = { e: e, k: k, cont: true }; else rest.push({ e: e, k: k });
+            });
+            rest.forEach(function (x) { j = 0; while (row[j]) j++; row[j] = x; });
+            days[d] = row;
+        }
+        days.more = [];
+        for (d = 1; d <= dim; d++) {
+            var r = days[d], extra = 0;
+            for (j = lim; j < r.length; j++) if (r[j]) extra++;
+            if (extra) { if (r[lim - 1]) extra++; r.length = lim - 1; } else r.length = Math.min(r.length, lim);
+            r.more = extra;
+        }
+        for (d = 1; d <= dim; d++) days[d].forEach(function (x, j) {
+            if (!x || x.cont) return;
+            var run = 1; while (d + run <= dim && days[d + run][j] && days[d + run][j].k === x.k) run++;
+            var need = Math.ceil(String(x.e.t).length / 3.2), n = run;
+            if (run === 1) while (n < need && d + n <= dim && !days[d + n][j] && !days[d + n].more) n++;
+            x.run = run; x.w = n;
+        });
+        return days;
+    }
+    function tvChips(r, lim) {
+        var h = '';
+        for (var j = 0; j < r.length; j++) {
+            var x = r[j];
+            if (!x) { h += '<div class="ev gap">&nbsp;</div>'; continue; }
+            if (x.cont) { h += '<div class="ev cont" ' + evStyle(x.e) + '>&nbsp;</div>'; continue; }
+            h += '<div class="ev' + (x.run > 1 ? ' span' : x.w > 1 ? ' spill' : '') + '" ' + evStyle(x.e) + (x.w > 1 && x.run === 1 ? ' data-w="' + x.w + '"' : '') + '>' + esc(x.e.t) + '</div>';
+        }
+        return h.replace(/(<div class="ev gap">&nbsp;<\/div>)+$/, '') + (r.more ? '<div class="ev more">+' + r.more + '</div>' : '');
     }
     /** On a computer the year uses the whole window; everything else stays at the Corsair's shape. */
     function fullWindow() {
