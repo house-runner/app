@@ -1,8 +1,8 @@
 {
-  "app": "2026.11.402",
+  "app": "2026.11.403",
   "script": "2026.11.147",
   "date": "2027-01-01",
-  "notes": "TV wall planner: smaller event writing, so more of each name fits on one line.",
+  "notes": "TV wall planner: Small / Medium / Large text buttons at the top right (Medium to start with). The TV remembers your choice.",
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
   "loader": "1"

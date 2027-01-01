@@ -331,8 +331,26 @@
         $('calRows').style.gridTemplateRows = 'repeat(' + n + ', minmax(0, 1fr))';
         if (TVM) tvFit();
     }
+    /* TV text size: Small / Medium / Large, remembered on this TV (or ?text=s|m|l in the link). */
+    var TV_SIZES = { s: 0.3, m: 0.35, l: 0.4 };
+    function tvSize() {
+        var q = (location.search.match(/[?&]text=([sml])/) || [])[1], v = null;
+        try { v = localStorage.getItem('familyDashboard.tvText'); } catch (e) { /* ignore */ }
+        return TV_SIZES[v] ? v : q || 'm';
+    }
+    function tvSizeWire() {
+        var box = $('tvSize'); if (!box || box.wired) return; box.wired = true;
+        box.addEventListener('click', function (ev) {
+            var b = ev.target.closest('button[data-s]'); if (!b) return;
+            try { localStorage.setItem('familyDashboard.tvText', b.getAttribute('data-s')); } catch (e) { /* ignore */ }
+            renderCalendar();
+        });
+    }
     /** TV: shrink each name until every word of it fits inside its own day. */
     function tvFit() {
+        var sz = tvSize(), box = $('tvSize');
+        document.documentElement.style.setProperty('--tvf', TV_SIZES[sz] + 'rem');
+        if (box) { tvSizeWire(); [].forEach.call(box.children, function (b) { b.classList.toggle('on', b.getAttribute('data-s') === sz); }); }
         var els = $('calRows').querySelectorAll('.ev:not(.cont):not(.gap):not(.more)');
         for (var i = 0; i < els.length; i++) {
             var el = els[i], size = parseFloat(getComputedStyle(el).fontSize), min = size * 0.55;

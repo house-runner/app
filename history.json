@@ -1,5 +1,10 @@
 [
   {
+    "version": "2026.11.403",
+    "date": "2027-01-01",
+    "notes": "TV wall planner: Small / Medium / Large text buttons at the top right (Medium to start with). The TV remembers your choice."
+  },
+  {
     "version": "2026.11.402",
     "date": "2027-01-01",
     "notes": "TV wall planner: smaller event writing, so more of each name fits on one line."
