@@ -408,6 +408,7 @@
                 row('👪', 'Your family', 'Who’s in the family, their colours and who takes part in rewards', link('go=family')) +
                 row('📅', 'Your calendar', 'The calendar’s categories, groups and colours, and tidying up the Google calendar', link('go=calendar')) +
                 row('📺', 'Connect a display', 'The Corsair XENEON EDGE (Windows or Raspberry Pi), a tablet, or a browser on this computer', link('go=devices')) +
+                row('🖼', 'Want your wall planner full screen on the TV?', 'The whole year on a Fire TV or smart TV – Devices and Phones shows how', link('go=devices')) +
             row('📱', 'Connect your phones', 'The Family Admin and Family Dashboard apps – scan, then add to the home screen', link('go=phones')) +
                 row('🔑', 'Free keys for live data', 'Traffic, trains, buses, NASA, Spotify – step by step', link('go=keys')) +
                 row('🎫', 'Licence key', 'Add or check your licence key', link('go=licence')) +
@@ -434,6 +435,7 @@
             row('👪', 'Your family', 'Who’s in the family, their colours and who takes part in rewards', link('go=family')) +
             '<a class="mrow" href="#" id="goCalSetup"><span class="m-ico">📅</span><span class="m-tx"><b>Your calendar – colour coding and tidy-up</b><small>Using a Google Calendar you already had? Set up its categories and the screen’s key, then tidy up so every event is in a category</small></span><i>›</i></a>' +
             row('📺', 'Connect a display', 'The Corsair XENEON EDGE (Windows or Raspberry Pi), a tablet, or a browser on this computer', link('go=devices')) +
+                row('🖼', 'Want your wall planner full screen on the TV?', 'The whole year on a Fire TV or smart TV – Devices and Phones shows how', link('go=devices')) +
             row('📱', 'Connect your phones', 'The Family Admin and Family Dashboard apps – scan, then add to the home screen', link('go=phones')) +
             row('🔑', 'Get free keys for external data sources', 'Traffic, trains, buses, NASA, Spotify – step by step', link('go=keys')) +
             row('🎫', 'Add licence key', 'The licence key links the software to your original purchase', link('go=licence')) +
@@ -2833,6 +2835,11 @@
                 '<p class="mute small" style="margin-top:18px"><b>A new display:</b> on it open <b>' + esc(base.replace(/^https?:\/\//, '')) + 'dashboard</b>. <b>Windows PC (like the Corsair XENEON EDGE):</b> download it from <b>' + esc(base.replace(/^https?:\/\//, '')) + 'windows</b>, run it, and type the code it shows here. ' +
                 'It asks whether to start with Windows and whether to keep the display on, and updates itself.</p>' +
                 '<details class="adv"><summary>Or open the dashboard link directly (tablets)</summary><div class="qr-box">' + qrSvg(appLink('screen')) + '</div><p class="mute small">Scan this with the tablet itself – it opens the dashboard already connected.</p></details>') +
+            card('📺 Want your wall planner full screen on the TV?', '<p>Show the whole year on the TV – big, clear and hands-off. It keeps itself up to date.</p>' +
+                '<ol class="small"><li><b>Amazon Fire TV (easiest):</b> install the free <b>Downloader</b> app from the Fire TV app store. In <b>Settings → My Fire TV → Developer options</b>, turn on <b>Install unknown apps</b> for Downloader (no Developer options? Go to <b>Settings → My Fire TV → About</b> and click the device name 7 times). Open Downloader, type <b>' + esc(base.replace(/^https?:\/\//, '')) + 'firetv</b>, press Go, then Install. HouseRunner gets its own tile on the TV.</li>' +
+                '<li><b>Any other smart TV or computer:</b> open <b>' + esc(base.replace(/^https?:\/\//, '')) + 'tv</b> in its web browser.</li>' +
+                '<li>The first time, it shows a code and a QR code – connect it like any display, in <b>Connect a display</b> above.</li></ol>' +
+                '<p class="mute small">Small, Medium and Large at the top right (or ▲ ▼ on the Fire TV remote) set the text size. The TV counts as one of the displays on your licence.</p>') +
             card('Add a phone', '<div class="seg" id="devApp">' + Object.keys(APPS).map(function (k) { return '<button type="button" data-app="' + k + '"' + (devPick === k ? ' class="on"' : '') + '>' + APPS[k][0] + '</button>'; }).join('') + '</div>' +
                 '<p class="small" style="margin-top:14px">' + esc(APPS[devPick][1]) + '</p>' +
                 '<ol class="small"><li><b>Scan this code</b> with the phone’s camera and open the link – it opens the app already connected to your family.<div class="qr-box">' + qrSvg(appLink(devPick)) + '</div></li>' +

@@ -879,6 +879,11 @@
                 (S.pairCode && window.FDPairSend ? '<div class="card big" id="pairCard" style="border-color:var(--acc)"><h3>📺 Connect your new screen</h3>' +
                     '<p>The display showing <b>' + esc(S.pairCode) + '</b> is waiting. Connect it to this family now?</p><button class="btn" id="pairSend">Connect the display</button><div id="pairStatus" class="mute"></div></div>' : '') +
                 '<h2>📺 Your screen</h2>' + bare(OLD.devices.render()) + sleepCard() +
+                '<div class="card big"><h3>📺 Want your wall planner full screen on the TV?</h3>' + '<p>Show the whole year on the TV – big, clear and hands-off. It keeps itself up to date.</p>' +
+                '<ol class="small"><li><b>Amazon Fire TV (easiest):</b> install the free <b>Downloader</b> app from the Fire TV app store. In <b>Settings → My Fire TV → Developer options</b>, turn on <b>Install unknown apps</b> for Downloader (no Developer options? Go to <b>Settings → My Fire TV → About</b> and click the device name 7 times). Open Downloader, type <b>' + 'houserunner.app/' + 'firetv</b>, press Go, then Install. HouseRunner gets its own tile on the TV.</li>' +
+                '<li><b>Any other smart TV or computer:</b> open <b>' + 'houserunner.app/' + 'tv</b> in its web browser.</li>' +
+                '<li>The first time, it shows a code and a QR code – connect it like your screen above.</li></ol>' +
+                '<p class="mute small">Small, Medium and Large at the top right (or ▲ ▼ on the Fire TV remote) set the text size. The TV counts as one of the displays on your licence.</p>' + '</div>' +
                 '<h2 style="margin-top:34px">📱 Your phones</h2>' + bare(OLD.phones.render());
         }, wire: function () {
             OLD.devices.wire(); OLD.phones.wire();

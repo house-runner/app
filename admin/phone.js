@@ -9,7 +9,7 @@
  *   🧩 Other      each other widget's own settings, one at a time (the simple ones – the rest are on a computer)
  *   ☰ More       connect a display, add a phone, help, feedback – and everything else is on the computer website
  *
- * Routes: #/calendar #/notes #/lists #/reminders #/points[/tasks|todos|homework|remdisplay|rules|adjust] #/other #/w/<widget id> #/more #/connect #/phones #/feedback
+ * Routes (also #/tv): #/calendar #/notes #/lists #/reminders #/points[/tasks|todos|homework|remdisplay|rules|adjust] #/other #/w/<widget id> #/more #/connect #/phones #/feedback
  */
 (function () {
     'use strict';
@@ -72,7 +72,7 @@
         if (t === 'rewards' && h[1] === 'timetable') return { tab: 'reminders' };
         if ((t === 'points' || t === 'rewards') && h[1]) return { tab: 'points', sub: h[1] };
         if (t === 's' && /devices|access/.test(h[1] || '')) return { tab: 'more', page: 'connect' };
-        if (t === 'connect' || t === 'phones' || t === 'feedback' || t === 'diag') return { tab: 'more', page: t };
+        if (t === 'connect' || t === 'phones' || t === 'tv' || t === 'feedback' || t === 'diag') return { tab: 'more', page: t };
         if (OLD[t]) t = OLD[t];
         if (t === 'feedback') return { tab: 'more', page: 'feedback' };
         return { tab: TABS.some(function (x) { return x[0] === t; }) ? t : 'calendar' };
@@ -104,7 +104,7 @@
         $('faBanner').innerHTML = banner();
         if (!DATA) { $('faMain').innerHTML = err ? box('<b>Can’t reach your family’s Google Sheet</b><p class="mute">' + esc(err) + '</p><button class="btn wide" id="faRetry">Try again</button>') : '<div class="fa-empty">Loading…</div>'; if ($('faRetry')) $('faRetry').onclick = function () { load(); }; return; }
         $('faMain').onchange = null;
-        var page = r.w ? widgetPage : r.page === 'connect' ? connectPage : r.page === 'phones' ? phonesPage : r.page === 'feedback' ? feedbackPage : r.page === 'diag' ? diagPage : PAGES[r.tab];
+        var page = r.w ? widgetPage : r.page === 'connect' ? connectPage : r.page === 'phones' ? phonesPage : r.page === 'tv' ? tvPage : r.page === 'feedback' ? feedbackPage : r.page === 'diag' ? diagPage : PAGES[r.tab];
         page(r.w || r.sub);
     }
     function banner() {
@@ -116,6 +116,16 @@
     /* ------------------------------------------------------------------ little pieces */
 
     function h(text, extra) { return '<h2 class="fa-h">' + text + (extra || '') + '</h2>'; }
+    /** More → Wall planner on the TV: how to put the year planner on a Fire TV or smart TV. */
+    function tvPage() {
+        var host = HOST.replace(/\/?$/, '/');
+        $('faMain').innerHTML = '<a class="fa-back" href="#/more">‹ More</a>' + h('📺 Want your wall planner full screen on the TV?') + box(
+                '<p>Show the whole year on the TV – big, clear and hands-off. It keeps itself up to date.</p>' +
+                '<ol class="small"><li><b>Amazon Fire TV (easiest):</b> install the free <b>Downloader</b> app from the Fire TV app store. In <b>Settings → My Fire TV → Developer options</b>, turn on <b>Install unknown apps</b> for Downloader (no Developer options? Go to <b>Settings → My Fire TV → About</b> and click the device name 7 times). Open Downloader, type <b>' + esc(host) + 'firetv</b>, press Go, then Install. HouseRunner gets its own tile on the TV.</li>' +
+                '<li><b>Any other smart TV or computer:</b> open <b>' + esc(host) + 'tv</b> in its web browser.</li>' +
+                '<li>The first time, it shows a code and a QR code – connect it by typing the code on this phone in <b>More → Connect a display</b>.</li></ol>' +
+                '<p class="mute small">Small, Medium and Large at the top right (or ▲ ▼ on the Fire TV remote) set the text size. The TV counts as one of the displays on your licence.</p>');
+    }
     function box(html, cls) { return '<section class="fa-box' + (cls ? ' ' + cls : '') + '">' + html + '</section>'; }
     function empty(t) { return '<div class="fa-empty">' + t + '</div>'; }
     function computer(what) {
@@ -768,7 +778,7 @@
         var row = function (href, ico, t, sub, ext) { return '<a class="fa-row go" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="fa-ico">' + ico + '</span><span class="fa-t"><b>' + t + '</b><small>' + sub + '</small></span><i>›</i></a>'; };
         $('faMain').innerHTML =
             '<a class="btn good fa-dash" href="' + esc(ROOT) + 'dashboard/">▶ Open the dashboard</a>' +
-            h('Devices') + row('#/connect', '🖥', 'Connect a display', 'Type the code a new screen shows') + row('#/phones', '📱', 'Add a phone', 'The QR codes for both phone apps') +
+            h('Devices') + row('#/connect', '🖥', 'Connect a display', 'Type the code a new screen shows') + row('#/phones', '📱', 'Add a phone', 'The QR codes for both phone apps') + row('#/tv', '📺', 'Wall planner on the TV', 'Want your wall planner full screen? Fire TV or smart TV') +
             h('Help') + row(esc(ROOT) + 'help/', '❓', 'Help', 'Short answers, step by step', true) + row('#/feedback', '💬', 'Feedback and support', 'Something not working, or an idea') + row('#/diag', '🩺', 'About and diagnostics', 'Versions, this phone, and a report for support') +
             h('Everything else') + box('<p>💻 Setting up – which widgets go on which screen, the family, rewards, the calendar’s colours, locations, data keys, the licence and your Google data – is on a computer at:</p>' +
                 '<div class="fa-addr">' + esc(HOST) + '</div><button class="btn ghost wide" id="mCopy">Copy the address</button>', 'fa-pcbox') +

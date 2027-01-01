@@ -201,6 +201,23 @@ window.FD_HELP = [
 <p>Go to <b>houserunner.app/dashboard</b> in the tablet’s browser (on Fire and Android tablets the free <i>Fully Kiosk Browser</i> keeps it full-screen and starts it by itself – set that address as its Start URL). It shows the same QR code and code to connect it.</p>`
   },
   {
+    id: 'tv', icon: '📺', title: 'Want your wall planner full screen on the TV?',
+    summary: 'Show the whole year on a Fire TV or smart TV – big, clear and hands-off. It keeps itself up to date.',
+    body: `
+<h2>Amazon Fire TV (easiest)</h2>
+<ol>
+<li>Install the free <b>Downloader</b> app from the Fire TV app store.</li>
+<li>In <b>Settings → My Fire TV → Developer options</b>, turn on <b>Install unknown apps</b> for Downloader. No Developer options? Go to <b>Settings → My Fire TV → About</b> and click the device name 7 times, then go back.</li>
+<li>Open Downloader, type <b>houserunner.app/firetv</b>, press Go, then <b>Install</b>. HouseRunner gets its own tile on the TV.</li>
+<li>The first time it opens it shows a code and a QR code – connect it like any display (<a href="#connect">Connect a new phone, tablet or screen</a>).</li>
+</ol>
+<h2>Any other smart TV or computer</h2>
+<p>Open <b>houserunner.app/tv</b> in its web browser, then connect it the same way.</p>
+<h2>Using it</h2>
+<p><b>Small</b>, <b>Medium</b> and <b>Large</b> at the top right set the text size (on a Fire TV the remote’s <b>▲ ▼</b> do it too). Back goes back; ☰ starts it again. It’s for looking at – add and change events on the dashboard or your phone. The TV counts as one of the displays on your licence.</p>
+`
+  },
+  {
     id: 'screens', icon: '▭', title: 'Which screens work best',
     summary: 'The dashboard is made for two shapes: the very wide Corsair XENEON EDGE, and a tablet or computer screen. On anything else it shows a warning and the dot goes orange.',
     body: `
