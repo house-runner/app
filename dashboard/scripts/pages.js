@@ -122,7 +122,16 @@
 
     /* --------------------------------------------------------------- show */
 
+    /* TV wall planner (houserunner.app/tv → ?tv=1): only the calendar, as the year wall planner, for a TV stick's browser. */
+    var TV = /[?&]tv=1/.test(location.search);
+    if (TV) document.documentElement.classList.add('tv');
+    if (TV) {      // keep it fresh: new events every 15 minutes, and a fresh start each night (and into a new year)
+        setInterval(function () { var C = window.FDScreens && FDScreens.calendar; if (C && C.reset) C.reset(); }, 15 * 60000);
+        setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() < 10) location.reload(); }, 10 * 60000);
+    }
+    function tvPage() { var c = navPages().filter(function (p) { return p.type === 'calendar'; })[0]; return c ? c.id : null; }
     function show(id, quiet) {
+        if (TV && tvPage()) id = tvPage();
         var p = page(id);
         if (!p) return;
         current = id;

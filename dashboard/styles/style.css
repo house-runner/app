@@ -1411,3 +1411,7 @@ html.hr-busy, html.hr-busy * { cursor: progress !important; }
 /* Just woken: still catching the waking touch, but already see-through */
 .sleep.waking { display: block; background: transparent; }
 .sleep.waking .sl-clock { display: none; }
+
+/* TV wall planner (houserunner.app/tv): the calendar's year only – no side bar, no view buttons, no pointer */
+html.tv #rail, html.tv .cal-views, html.tv .vw-btn, html.tv .cal-nav { display: none !important; }
+html.tv, html.tv * { cursor: none !important; }

@@ -588,6 +588,7 @@
                 align = align !== false;
                 if (align !== alignDays) { alignDays = align; if (visible('screen-calendar')) renderCalendar(); }
                 var view = { '3 months': '3m', '3 months (scroll)': '3ms', 'Month': '1m', 'Week': 'week', 'Year': 'year' }[v] || '3m';
+                if (/[?&]tv=1/.test(location.search)) { view = 'year'; touched = false; }      // the TV wall planner: always the year
                 if (view === 'year' && !yearAvailable()) view = '3m';
                 // A phone: the week, a day under a day – the 3-month and year grids are far too small to read there.
                 if (window.FDFormat && FDFormat.get().kind === 'phone' && view !== '1m') view = 'week';
