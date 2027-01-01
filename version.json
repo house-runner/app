@@ -1,8 +1,8 @@
 {
-  "app": "2026.11.401",
+  "app": "2026.11.402",
   "script": "2026.11.147",
   "date": "2027-01-01",
-  "notes": "TV wall planner: every name now stays inside its own day \u2013 the writing shrinks just enough for each name to fit, wrapping between words. A multi-day event is named on its first day and the rest are plain colour.",
+  "notes": "TV wall planner: smaller event writing, so more of each name fits on one line.",
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
   "loader": "1"

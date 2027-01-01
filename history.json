@@ -1,5 +1,10 @@
 [
   {
+    "version": "2026.11.402",
+    "date": "2027-01-01",
+    "notes": "TV wall planner: smaller event writing, so more of each name fits on one line."
+  },
+  {
     "version": "2026.11.401",
     "date": "2027-01-01",
     "notes": "TV wall planner: every name now stays inside its own day \u2013 the writing shrinks just enough for each name to fit, wrapping between words. A multi-day event is named on its first day and the rest are plain colour."
