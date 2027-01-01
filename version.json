@@ -1,8 +1,8 @@
 {
-  "app": "2026.11.400",
+  "app": "2026.11.401",
   "script": "2026.11.147",
   "date": "2027-01-01",
-  "notes": "TV wall planner is easier to read from the sofa: bigger writing, no buttons, days run straight across, a holiday over several days is one long bar with its name written once, and a short event's name runs on over the empty days next to it.",
+  "notes": "TV wall planner: every name now stays inside its own day \u2013 the writing shrinks just enough for each name to fit, wrapping between words. A multi-day event is named on its first day and the rest are plain colour.",
   "licence": "https://script.google.com/macros/s/AKfycbzKksmqLXKhVIyZj1orEdvqznf-9vdasvl-gS1rDS7n1TqHF6f-SXU5TvN8fcVYVZkbgA/exec",
   "licenceServer": "2026.11.25",
   "loader": "1"

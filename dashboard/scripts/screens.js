@@ -329,9 +329,18 @@
         }
         $('calRows').innerHTML = html;
         $('calRows').style.gridTemplateRows = 'repeat(' + n + ', minmax(0, 1fr))';
+        if (TVM) tvFit();
+    }
+    /** TV: shrink each name until every word of it fits inside its own day. */
+    function tvFit() {
+        var els = $('calRows').querySelectorAll('.ev:not(.cont):not(.gap):not(.more)');
+        for (var i = 0; i < els.length; i++) {
+            var el = els[i], size = parseFloat(getComputedStyle(el).fontSize), min = size * 0.55;
+            while (size > min && (el.scrollWidth > el.clientWidth + 0.5 || el.scrollHeight > el.clientHeight + 0.5)) { size *= 0.92; el.style.fontSize = size + 'px'; }
+        }
     }
     /* TV year: lay out one month's events in fixed lines ("slots") so a multi-day event stays on the same line all the
-       way along and is written once; a name that won't fit in one day runs on over the empty days after it. */
+       way along; its name is written on its first day, the days after are plain colour. */
     function tvKey(e) { return e.id ? String(e.id) : e.t + '|' + e.c; }
     function tvSlots(data, ms, dim, lim) {
         var days = [], d, j;
@@ -367,7 +376,7 @@
             var x = r[j];
             if (!x) { h += '<div class="ev gap">&nbsp;</div>'; continue; }
             if (x.cont) { h += '<div class="ev cont" ' + evStyle(x.e) + '>&nbsp;</div>'; continue; }
-            h += '<div class="ev' + (x.run > 1 ? ' span' : x.w > 1 ? ' spill' : '') + '" ' + evStyle(x.e) + (x.w > 1 && x.run === 1 ? ' data-w="' + x.w + '"' : '') + '>' + esc(x.e.t) + '</div>';
+            h += '<div class="ev" ' + evStyle(x.e) + '>' + esc(x.e.t) + '</div>';
         }
         return h.replace(/(<div class="ev gap">&nbsp;<\/div>)+$/, '') + (r.more ? '<div class="ev more">+' + r.more + '</div>' : '');
     }
